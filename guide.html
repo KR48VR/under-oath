@@ -1672,7 +1672,7 @@ footer{padding:2rem 0 3rem;color:var(--muted);font-size:.82rem}
       if (!st.open) return;
       if (!st.pinned) { close(false); return; }
       if (document.contains(st.anchor)) { place(); return; }
-      var a = st.anchor, same = Array.prototype.filter.call(document.querySelectorAll('[data-lz]'), function(x){ return x.dataset.lz === a.dataset.lz && x.dataset.label === a.dataset.label; })[0];
+      var a = st.anchor, same = Array.prototype.filter.call(document.querySelectorAll('[data-lz]'), function(x){ return x.dataset.lz === a.dataset.lz && x.dataset.label === a.dataset.label && x.offsetParent !== null; })[0];
       if (same) { st.anchor = same; same.setAttribute('aria-expanded', 'true'); place(); } else close(false);
     }
     document.addEventListener('click', function(e){
