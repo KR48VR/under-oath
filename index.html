@@ -264,6 +264,10 @@ body[data-wait] .waitnote{display:block}
 .dots{font:500 .9rem var(--mono);white-space:nowrap}.dots.h{color:var(--huang)}.dots.l{color:var(--lutnick)}
 footer{border-top:1px solid var(--line);padding:1.1rem 0 2.5rem;font-size:.85rem;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* a way back to the moment you were reading, after a jump to the lens library or to Compare */
+#p-back{position:sticky;top:.5rem;z-index:6;margin-bottom:.7rem}
+#p-back .btn{width:100%;text-align:left;box-shadow:0 2px 10px rgba(23,32,44,.18)}
+@media (max-width:979px) and (min-height:520px){#p-back{top:calc(56.25vw + .4rem)}}
 .skip{position:absolute;left:-999rem;top:.5rem;z-index:60;background:var(--surface);color:var(--ink);padding:.55rem .9rem;border-radius:6px;border:2px solid var(--accent);font-weight:600}
 .skip:focus{left:.5rem}
 main:focus{outline:none}
@@ -335,6 +339,7 @@ main:focus{outline:none}
     <div class="tlegend"><span><i class="w"></i>Worked</span><span><i class="m"></i>Mixed</span><span><i class="b"></i>Backfired</span><span id="tside"></span></div>
   </div>
   <section class="book" id="book" aria-label="Workbook">
+    <div id="p-back" hidden></div>
     <div id="p-now" aria-live="polite"></div>
     <div id="p-list"></div>
     <div id="p-compare" hidden></div>
@@ -469,6 +474,7 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
     }).join('').replace(/\u0001(\d+)\u0002/g, function(all, n){ return out[+n]; });
   }
   function useLevel(lv){   // swap the words. The videos, the times and the place in the page stay as they are.
+    S.back = null;                         // a remembered place holds the old words
     S.lang = lv; DATA = ALL[lv]; M = DATA.moments; LS = DATA.lenses; RUNGS = DATA.rungs; LESSONS = DATA.lessons; TOPICS = DATA.topics; SCORE = DATA.score;
     byId = {}; lens = {}; M.forEach(function(m){ byId[m.id] = m; }); LS.forEach(function(l){ lens[l.id] = l; });
     if (S.clip) S.clip.m = byId[S.clip.m.id];
@@ -477,7 +483,7 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
     document.querySelectorAll('#langs button').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.lang === lv)); });
     document.body.dataset.lang = lv;
   }
-  function setLang(lv){ useLevel(lv); store.lang = lv; save(); CARD.close(false); redraw(); if (S.mode !== 'compare') renderList(); track(); }
+  function setLang(lv){ useLevel(lv); backBar(); store.lang = lv; save(); CARD.close(false); redraw(); if (S.mode !== 'compare') renderList(); track(); }
   var WAIT = 'YouTube can show one or two advertisements first. If you see a Skip button on the video, push it.';
   function step(){ return S.list ? S.list.steps[S.list.pos] : null; }
   function count(o){ return Object.keys(o).length; }
@@ -724,8 +730,31 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
     document.body.dataset.mode = S.mode;
     document.querySelectorAll('#modes button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === S.mode); });
     document.querySelectorAll('#sides button').forEach(function(b){ b.setAttribute('aria-pressed', !cmp && b.dataset.side === S.side); });
+    backBar();
     if (!cmp) renderList();
     drawIndex();
+  }
+  function remember(){                     // called just before a jump away from a moment card
+    if (S.back || S.mode === 'compare' || !S.shown || !S.view) return;
+    S.back = {mode:S.mode, side:S.side, list:S.list, focus:S.focus, view:S.view, shown:S.shown, y:window.scrollY,
+              folds:[].map.call(document.querySelectorAll('#p-now details'), function(d){ return d.open; })};
+  }
+  function backBar(){
+    var el = $('p-back'), b = S.back, m = b && byId[b.shown];
+    el.hidden = !m;
+    el.innerHTML = m ? '<button type="button" class="btn primary" data-return="1">← Back to ' + code(m) + ' · ' + esc(plain(m.title)) + '</button>' : '';
+  }
+  function goBack(){                       // the same card, the same folds open, the same place on the page
+    var b = S.back; if (!b) return;
+    S.back = null; halt(); CARD.close(false);
+    S.mode = b.mode; S.list = b.list; S.focus = b.focus; S.clip = null; S.cmp.playing = null;
+    if (b.mode === 'moments') { S.pos[b.side] = byId[b.shown].n - 1; store.pos = S.pos; save(); }
+    setSide(b.side); S.view = b.view;
+    layout(); redraw(); track();
+    if (S.ready && !S.failed) { activate(b.side); ensure(b.side); }
+    [].forEach.call(document.querySelectorAll('#p-now details'), function(d, i){ if (b.folds[i] != null) d.open = b.folds[i]; });
+    var f = document.querySelector('#p-now .lensrow summary') || $('p-now').querySelector('button'); if (f) f.focus({preventScroll:true});
+    window.scrollTo(0, b.y); requestAnimationFrame(function(){ window.scrollTo(0, b.y); });
   }
   function goLens(id){
     S.list = null; S.focus = null; setMode('lenses');
@@ -924,12 +953,14 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
   }
   function open(id){
     var m = byId[id]; if (!m) return;
+    S.back = null;
     halt(); S.list = null; S.focus = null; S.clip = null; S.pos[m.side] = m.n - 1; store.pos = S.pos; save();
     S.mode = 'moments'; setSide(m.side);
     if (S.ready && !S.failed) { activate(m.side); ensure(m.side); }
     show('moment', {m:m}); layout(); track(); toBook();
   }
   function startList(idx){
+    S.back = null;
     halt(); S.mode = 'lessons';
     S.list = {kind:'lesson', idx:idx, def:LESSONS[idx], steps:LESSONS[idx].steps, pos:0}; S.focus = null; S.clip = null;
     show('listintro'); layout(); toBook();
@@ -1052,10 +1083,11 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
       try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:'clear-' + d.clear + '-' + cm + '-' + lvl + '-reading-' + S.reading, title:'Was this clear? ' + d.clear, event:true}); } catch(e){}
       var cq = $('clearq'); if (cq) cq.innerHTML = '<span>Thank you.</span>'; return;
     }
-    if (d.mode) { setMode(d.mode); toBook(); return; }
-    if (d.golens) { goLens(d.golens); return; }
+    if (d.mode) { S.back = null; setMode(d.mode); toBook(); return; }
+    if (d.return) { goBack(); return; }
+    if (d.golens) { remember(); goLens(d.golens); return; }
     if (d.side) { open(list(d.side)[S.pos[d.side]].id); return; }
-    if (d.cmp) { S.cmp.key = d.cmp; S.cmp.sel = {h:0, l:0}; setMode('compare'); window.scrollTo(0, 0); return; }
+    if (d.cmp) { remember(); S.cmp.key = d.cmp; S.cmp.sel = {h:0, l:0}; setMode('compare'); window.scrollTo(0, 0); return; }
     if (d.cmpstep) { var ks = cmpKeys(); halt(); S.cmp.playing = null; S.cmp.key = ks[Math.max(0, Math.min(ks.length - 1, ks.indexOf(S.cmp.key) + (+d.cmpstep)))]; S.cmp.sel = {h:0, l:0}; drawCompare(); return; }
     if (d.cmpclip) { var pr = d.cmpclip.split(':'); S.cmp.sel[pr[0]] = +pr[1]; if (S.cmp.playing === pr[0]) { halt(); S.cmp.playing = null; } drawCompare(); return; }
     if (d.cmpplay) { cmpPlay(d.cmpplay); return; }
