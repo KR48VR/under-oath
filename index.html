@@ -327,7 +327,7 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
       if (a.ended && !S.failed) h += '<button type="button" class="btn" data-resume="1">Keep watching</button>';
     }
     h += '</div>';
-    if (a.playing) h += '<p class="waitnote">Waiting for YouTube. It may show an advert first, once for each hearing. If you see a Skip button on the video, press it. Your clip starts right after. If nothing is playing, press play on the video.</p>';
+    if (a.playing) h += '<p class="waitnote">Waiting for YouTube. It may show an advert or two first, once for each hearing. If you see a Skip button on the video, press it. Your clip starts right after. If nothing is playing, press play on the video.</p>';
     if (st && st.note) h += '<div class="watchfor"><span class="lbl">Watch for</span><p>' + esc(st.note) + '</p></div>';
     if (S.focus) h += '<div class="watchfor"><span class="lbl">Lens in focus</span><p><b>' + esc(lens[S.focus].name) + '.</b> ' + esc(lens[S.focus].gloss) + '</p></div>';
     if (!st || st.q) h += '<h3>The line</h3><blockquote class="pull"><p>“' + esc(m.quote) + '”</p><cite>' + esc(m.speaker) + '</cite></blockquote>';
@@ -504,7 +504,7 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
     else if (playing) h += '<button type="button" class="btn" data-stop="1">Stop</button>';
     else h += '<button type="button" class="btn primary" data-cmpplay="' + sd + '">' + (S.cmp.seen[S.cmp.key + sd + i] ? 'Replay ' : 'Play ') + v.name + '\'s clip</button>';
     h += '<button type="button" class="btn small" data-open="' + m.id + '">Open this moment</button></div>';
-    if (playing) h += '<p class="waitnote">Waiting for YouTube. It may show an advert first. If you see a Skip button on the video, press it.</p>';
+    if (playing) h += '<p class="waitnote">Waiting for YouTube. It may show an advert or two first. If you see a Skip button on the video, press it.</p>';
     h += '<h3>The lesson · Reading ' + S.reading.toUpperCase() + '</h3><p class="move">' + move(m) + '</p><h3>The lenses</h3>' + chips(tags(m)) + '<details><summary>What happened</summary><p>' + m.what + '</p></details>';
     return h + '</div>';
   }
@@ -604,7 +604,7 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
     setSide(m.side);
     if (S.failed || !S.ready) { if (S.mode === 'compare') drawCompare(); else show('moment', {m:m}); return; }
     var target = S.clip.start;
-    S.pending = {t: target, tries: 0, tried: performance.now(), ok: null}; S.last = null; S.lastWall = performance.now();
+    S.pending = {t: target, tries: 0, tried: performance.now(), since: performance.now(), ok: null}; S.last = null; S.lastWall = performance.now();
     activate(m.side);
     ensure(m.side, function(){
       var o = PL[m.side], st = o.p.getPlayerState();
@@ -667,12 +667,11 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
         if (t - S.pending.ok >= 2) { S.pending = null; wait(false); S.last = t; S.lastWall = nowT; return; }
       } else {
         S.pending.ok = null;
-        if (st === 1 && nowT - S.pending.tried > 1200) {
-          if (S.pending.tries >= 12) S.pending = null;   // the viewer is steering with YouTube's own controls
-          else { p.seekTo(S.pending.t, true); S.pending.tries++; S.pending.tried = nowT; }
-        }
+        // A second advert in a row can report itself as "playing", and YouTube ignores a jump until it is over.
+        // So keep asking until the jump holds: quickly at first, then every three seconds.
+        if (st === 1 && nowT - S.pending.tried > (S.pending.tries < 12 ? 1200 : 3000)) { p.seekTo(S.pending.t, true); S.pending.tries++; S.pending.tried = nowT; }
       }
-      if (S.pending) { wait(st !== 1 && nowT - S.pending.tried > 2500); $('now').textContent = near ? fmt(t) + ' of ' + fmt(V[sd].dur) : ''; S.last = null; S.lastWall = nowT; return; }
+      if (S.pending) { wait(!near && nowT - S.pending.since > 2500); $('now').textContent = near ? fmt(t) + ' of ' + fmt(V[sd].dur) : ''; S.last = null; S.lastWall = nowT; return; }
     }
     wait(false);
     $('now').textContent = (st === 1 || st === 2) ? fmt(t) + ' of ' + fmt(V[sd].dur) : '';
