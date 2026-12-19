@@ -276,7 +276,7 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
     var head = a.idle ? 'Key moment' : (S.list ? (S.list.kind === 'lesson' ? 'Lesson' : 'Pair') + ' · clip ' + (S.list.pos + 1) + ' of ' + S.list.steps.length : (S.failed ? 'Key moment' : 'Now playing'));
     var asked = store.spots[m.id + '-' + S.reading];
     var h = '<span class="lbl">' + head + ' · ' + code(m) + ' · ' + fmt(c.start) + ' to about ' + fmt(c.end) + '</span><h2>' + m.title + '</h2><p class="who">' + m.who + '</p>';
-    if (!a.idle && !S.failed) h += '<p class="waitnote">Waiting for YouTube. It may show its adverts first, once for each hearing. Your clip starts right after. If nothing is playing, press play on the video.</p>';
+    if (!a.idle && !S.failed) h += '<p class="waitnote">Waiting for YouTube. It may show an advert first, once for each hearing. If you see a Skip button on the video, press it. Your clip starts right after. If nothing is playing, press play on the video.</p>';
     if (st && st.note) h += '<div class="watchfor"><span class="lbl">Watch for</span><p>' + esc(st.note) + '</p></div>';
     if (S.focus) h += '<div class="watchfor"><span class="lbl">Lens in focus</span><p><b>' + esc(lens[S.focus].name) + '.</b> ' + esc(lens[S.focus].gloss) + '</p></div>';
     if (!st || st.q) h += '<p class="listen">Listen for this line</p><blockquote class="pull"><p>“' + esc(m.quote) + '”</p><cite>' + esc(m.speaker) + '</cite></blockquote>';
@@ -575,22 +575,29 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
     var p = cur(); if (!p || !p.getCurrentTime) return;
     var t = p.getCurrentTime(), st = p.getPlayerState(), sd = S.cur;
     if (sd === S.side) $('head').style.left = Math.min(100, 100 * t / V[sd].dur) + '%';
-    var nowT = performance.now();
+    var nowT = performance.now(), rate = (p.getPlaybackRate && p.getPlaybackRate()) || 1;
     if (S.pending) {
       // Waiting for the hearing itself to reach the clip. While YouTube shows an advert the player does not report
       // "playing" (state 1), and a jump is ignored. So jump only once the hearing is playing, then check the jump held.
-      if (st === 1 && Math.abs(t - S.pending.t) < 8) { S.pending = null; wait(false); S.last = t; S.lastWall = nowT; return; }
-      if (st === 1 && nowT - S.pending.tried > 2000) {
-        if (S.pending.tries >= 6) S.pending = null;   // the viewer is steering with YouTube's own controls
-        else { p.seekTo(S.pending.t, true); S.pending.tries++; S.pending.tried = nowT; }
+      // Right after a jump YouTube reports the new position even when it then drops the jump (this happens as an
+      // advert ends), so the clip counts as reached only after the video has played on for two seconds from there.
+      var near = st === 1 && t >= S.pending.t - 3 && t < S.pending.t + 10 * rate;
+      if (near) {
+        if (S.pending.ok == null) S.pending.ok = t;
+        if (t - S.pending.ok >= 2) { S.pending = null; wait(false); S.last = t; S.lastWall = nowT; return; }   // it has really played on from there
+      } else {
+        S.pending.ok = null;
+        if (st === 1 && nowT - S.pending.tried > 2000) {
+          if (S.pending.tries >= 8) S.pending = null;   // the viewer is steering with YouTube's own controls
+          else { p.seekTo(S.pending.t, true); S.pending.tries++; S.pending.tried = nowT; }
+        }
       }
-      if (S.pending) { wait(st !== 1 && nowT - S.pending.tried > 2500); $('now').textContent = ''; S.last = null; S.lastWall = nowT; return; }
+      if (S.pending) { wait(st !== 1 && nowT - S.pending.tried > 2500); $('now').textContent = near ? fmt(t) + ' of ' + fmt(V[sd].dur) : ''; S.last = null; S.lastWall = nowT; return; }
     }
     wait(false);
     $('now').textContent = (st === 1 || st === 2) ? fmt(t) + ' of ' + fmt(V[sd].dur) : '';
     if (st !== 1) { S.last = t; S.lastWall = nowT; return; }          // only act while playing
     // a jump is a seek: the video moved much more, or less, than the time that passed at this speed
-    var rate = (p.getPlaybackRate && p.getPlaybackRate()) || 1;
     var expect = S.lastWall ? (nowT - S.lastWall) / 1000 * rate : 0;
     var jumped = S.last !== null && Math.abs((t - S.last) - expect) > 3;
     S.lastWall = nowT;
@@ -673,6 +680,8 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
   window.onYouTubeIframeAPIReady = function(){ S.api = true; S.cur = S.side; ensure(S.side); };
   S.failTimer = setTimeout(fail, 9000);
   var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = fail; document.head.appendChild(sc);
+
+  window.__underoath = function(){ return {pending:S.pending, cur:S.cur, last:S.last, clip:S.clip && [S.clip.m.id, S.clip.start, S.clip.end]}; };   // for checking the page from the console
 
   // first paint
   document.body.dataset.reading = S.reading;
