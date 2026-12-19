@@ -1,4 +1,4 @@
-# Under oath: a persuasion masterclass
+# Speaking Under Oath: a persuasion masterclass
 
 A masterclass on persuasion under pressure, built on two US Senate Banking Committee hearings in December 2026: Nvidia chief executive Jensen Huang (3 December) and Commerce Secretary Howard Lutnick (17 December).
 
