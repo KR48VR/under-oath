@@ -209,7 +209,7 @@ footer{border-top:1px solid var(--line);padding:1.1rem 0 2.5rem;font-size:.85rem
 
 <footer>
   <div class="wrap">
-    <p>Video: the full hearings as uploaded to YouTube by CBS News (Huang) and CNBC Television (Lutnick), played through YouTube's own player. YouTube may show its adverts before each hearing starts; this page cannot remove them. Clip times were checked against the captions; end times are approximate. Verdicts, lens picks, lessons and stronger answers are the author's judgment. Sources and limits are in the <a href="guide.html#sources">written guide</a>. The allegations are unproven.</p>
+    <p>Video: the full hearings as uploaded to YouTube by CBS News (Huang) and CNBC Television (Lutnick), played through YouTube's own player. YouTube may show adverts, mostly when a hearing first starts and sometimes when you jump to a new clip; this page cannot remove them, and it waits for them to finish. Clip times were checked against the captions; end times are approximate. Verdicts, lens picks, lessons and stronger answers are the author's judgment. Sources and limits are in the <a href="guide.html#sources">written guide</a>. The allegations are unproven.</p>
   </div>
 </footer>
 
@@ -327,7 +327,7 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
       if (a.ended && !S.failed) h += '<button type="button" class="btn" data-resume="1">Keep watching</button>';
     }
     h += '</div>';
-    if (a.playing) h += '<p class="waitnote">Waiting for YouTube. It may show an advert or two first, once for each hearing. If you see a Skip button on the video, press it. Your clip starts right after. If nothing is playing, press play on the video.</p>';
+    if (a.playing) h += '<p class="waitnote">Waiting for YouTube. It may show an advert or two first. If you see a Skip button on the video, press it. Your clip starts right after. If nothing is playing, press play on the video.</p>';
     if (st && st.note) h += '<div class="watchfor"><span class="lbl">Watch for</span><p>' + esc(st.note) + '</p></div>';
     if (S.focus) h += '<div class="watchfor"><span class="lbl">Lens in focus</span><p><b>' + esc(lens[S.focus].name) + '.</b> ' + esc(lens[S.focus].gloss) + '</p></div>';
     if (!st || st.q) h += '<h3>The line</h3><blockquote class="pull"><p>“' + esc(m.quote) + '”</p><cite>' + esc(m.speaker) + '</cite></blockquote>';
