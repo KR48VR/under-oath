@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Speaking Under Oath: a persuasion masterclass from the Huang and Lutnick hearings</title>
+<title>Under Oath: Mastering the Hot Seat</title>
 <meta name="description" content="A persuasion masterclass built on the Huang and Lutnick Senate hearings. Step through each key moment with its lesson and lenses, view by lesson or by lens, or compare the two men side by side.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
@@ -21,35 +21,29 @@ a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visibl
 .wrap{max-width:80rem;margin:0 auto;padding:0 1rem}
 .lbl{font:500 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .mast{background:var(--surface);border-bottom:1px solid var(--line);padding:0 0 .8rem}
-/* the hero: a band in the blue of a hearing room; the artwork behind the title is drawn in code (hero.py) */
-.hero{--band:#15304d;--glow:#1c416b;background:radial-gradient(60rem 22rem at 82% 30%,var(--glow) 0,var(--band) 70%);color:#fff;position:relative;overflow:hidden;margin-bottom:.7rem}
-@media (prefers-color-scheme:dark){.hero{--band:#12263c;--glow:#18365a;border-bottom:1px solid var(--line)}}
+/* the hero banner: the owner's illustration of a hearing room fills the right half; the words keep to the left half, on the picture's own dark teal */
+.hero{--band:#0b2a2e;--cream:#f3e3bf;background:var(--band);color:#fff;position:relative;overflow:hidden;margin-bottom:.7rem}
+@media (prefers-color-scheme:dark){.hero{border-bottom:1px solid var(--line)}}
+.heropic{position:absolute;z-index:0;top:0;bottom:0;left:50%;right:0;display:block}
+.heropic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 56%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 14%,#000 30%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 14%,#000 30%)}
 .hero .wrap{position:relative;display:flex;flex-direction:column}
-.herotext{position:relative;z-index:2;display:flex;flex-direction:column;flex:1;padding:.75rem 0 1.15rem}
+.herotext{position:relative;z-index:2;display:flex;flex-direction:column;flex:1;padding:.8rem 0 1.3rem}
+.kick{font:500 .86rem var(--body);letter-spacing:.02em;color:var(--cream)}
 .hero .topline{align-items:center}
-.kick{font:500 .88rem var(--body);letter-spacing:.01em;color:#b9c9dc}
-.hero .prog{color:#a9bbd0}.hero .prog b{color:#fff}
-.hero h1{font-size:clamp(1.85rem,3.7vw,3rem);line-height:1.1;margin:auto 0 .4rem;padding-top:.8rem;color:#fff}
-.hero .lede{color:#d2dcea;font-size:.96rem;max-width:44rem}
+.hero .prog{color:#c5d3d1;background:rgba(11,42,46,.82);padding:.2rem .55rem;border-radius:4px;margin-right:-.55rem}.hero .prog b{color:#fff}
+.hero h1{margin:auto 0 .55rem;padding-top:1rem;color:#fff;font-size:clamp(1.9rem,3.7vw,3.1rem);line-height:1.06;letter-spacing:-.01em}
+.hero h1 .pre{display:block;margin-bottom:.28rem;font-size:.5em;font-weight:600;line-height:1.2;letter-spacing:.01em;color:var(--cream)}
+.hero .lede{color:#dbe5e3;font-size:.96rem}
 .hero .lede a{color:#fff}.hero a:focus-visible{outline-color:#fff}
-.heroart{position:absolute;z-index:0;max-width:none;pointer-events:none}
-@media (max-width:839px){.hero .lede{max-width:38rem}}
-@media (max-width:560px){.hero h1{padding-top:.5rem}.herotext{padding:.6rem 0 .9rem}}
-.heroart.scene{right:0;top:-4%;height:114%;width:auto}
-.scene .sil{fill:#0d2037}.scene .rim{fill:none;stroke:#8fb4de;stroke-width:1;stroke-linecap:round;opacity:.45}.scene .rim.w{stroke-width:1.5;opacity:.8}
-.scene .seal{fill:none;stroke:#86aad3;stroke-width:1;opacity:.4}.scene .seal.in{stroke-width:.6}
-.scene .bench{fill:url(#hbn)}.scene .lip{fill:none;stroke:#86aad3;stroke-width:1.8;stroke-linecap:round}
-.scene .plate{fill:#e3b45f}.scene .stub{stroke:#a9c0da;stroke-width:.9;stroke-linecap:round}
-.scene .shade{fill:#081525;opacity:.35}.scene .ttop{fill:#2f5a8c}.scene .tedge{fill:#16304e}.scene .tlip{stroke:#9fbfe2;stroke-width:1}
-.scene .box{fill:#0c1e33}.scene .lt.g{fill:#2f6f52}.scene .lt.a{fill:#7a5c22}.scene .lt.r{fill:#ff6a5c}.scene .glow{fill:#ff6a5c;opacity:.28}
-.scene .neck{fill:none;stroke:#b9cde3;stroke-width:1.6;stroke-linecap:round}.scene .cap{fill:#dbe6f2}.scene .glass{fill:rgba(159,185,214,.22);stroke:#9fb9d6;stroke-width:.8}
-.scene .wit{fill:#081626}
-/* from 840 px wide the words keep to the left and the witness stands clear of them on the right */
-@media (min-width:840px){.hero .wrap{min-height:12.2rem}.herotext{max-width:calc(100% - 23rem)}.herotext .topline{margin-right:-23rem}}
-@media (min-width:1280px){.hero .wrap{min-height:13.4rem}.herotext{max-width:calc(100% - 27rem)}.herotext .topline{margin-right:-27rem}}
-/* narrower: the scene sits behind the words, dimmed */
-@media (max-width:839px){.heroart.scene{opacity:.34;right:-5rem;top:0;height:100%}}
-@media (max-width:560px){.heroart.scene{opacity:.22;right:-7rem}}
+/* from 980 px wide (two columns): words on the left half, picture on the right half; the progress count sits on a dark label at the picture's top corner */
+@media (min-width:980px){.hero .wrap{min-height:14.5rem}.herotext{max-width:calc(50% - .5rem)}.herotext .topline{margin-right:calc(-100% - 1rem)}}
+/* narrower: the picture sits behind the words, under a dark veil, so the words stay easy to read */
+@media (max-width:979px){.heropic{left:0}.heropic img{-webkit-mask-image:none;mask-image:none;object-position:62% 56%}
+  .hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(11,42,46,.93) 0,rgba(11,42,46,.84) 55%,rgba(11,42,46,.7) 100%)}}
+@media (max-width:979px){.hero .prog{background:none;padding:0;margin:0}.hero .lede{max-width:40rem}}
+@media (max-width:560px){.hero h1{padding-top:.6rem}.herotext{padding:.6rem 0 1rem}}
+
 .topline{display:flex;flex-wrap:wrap;gap:.3rem 1rem;justify-content:space-between;align-items:baseline}
 .prog{font:500 .74rem var(--mono);color:var(--muted)}.prog b{color:var(--ink)}
 .controls{display:grid;gap:.55rem 1.5rem;margin-top:.7rem}
@@ -276,11 +270,14 @@ footer{border-top:1px solid var(--line);padding:1.1rem 0 2.5rem;font-size:.85rem
 <body data-reading="a" data-mode="moments">
 <header class="mast">
   <div class="hero">
+   <picture class="heropic">
+    <source type="image/webp" srcset="hero-900.webp 900w, hero-1400.webp 1400w, hero-2172.webp 2172w" sizes="(min-width:980px) 50vw, 100vw">
+    <img src="hero-1400.jpg" alt="" width="2172" height="724" decoding="async" fetchpriority="high">
+   </picture>
    <div class="wrap">
-    <svg class="heroart scene" viewBox="0 0 600 220" aria-hidden="true" focusable="false"><defs><radialGradient id="hsp" cx="418" cy="84" r="235" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a5cdf6" stop-opacity=".36"/><stop offset=".5" stop-color="#6fa3d8" stop-opacity=".1"/><stop offset="1" stop-color="#6fa3d8" stop-opacity="0"/></radialGradient><linearGradient id="hbn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5a8d"/><stop offset="1" stop-color="#1a385c"/></linearGradient><linearGradient id="hfd" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000"/><stop offset=".2" stop-color="#1c1c1c"/><stop offset=".34" stop-color="#8c8c8c"/><stop offset=".47" stop-color="#fff"/><stop offset=".95" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="hmk" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="220"><rect width="600" height="220" fill="url(#hfd)"/></mask></defs><g mask="url(#hmk)"><rect width="600" height="220" fill="url(#hsp)"/><path class="sil" d="M50.4 98.3 C50.4 87.7 56.3 84.5 61.2 83.9 L70.8 83.9 C75.7 84.5 81.6 87.7 81.6 98.3 Z"/><circle class="sil" cx="66" cy="76.4" r="7.1"/><path class="rim" d="M60.3 72 A7.1 7.1 0 0 1 71.7 72"/><path class="sil" d="M109.1 93.4 C109.1 83.1 114.7 80 119.4 79.5 L128.6 79.5 C133.3 80 138.9 83.1 138.9 93.4 Z"/><circle class="sil" cx="124" cy="72.3" r="6.8"/><path class="rim" d="M118.6 68.1 A6.8 6.8 0 0 1 129.4 68.1"/><path class="sil" d="M168.7 89.8 C168.7 79.9 174.1 77 178.6 76.5 L187.4 76.5 C191.9 77 197.3 79.9 197.3 89.8 Z"/><circle class="sil" cx="183" cy="69.6" r="6.5"/><path class="rim" d="M177.8 65.5 A6.5 6.5 0 0 1 188.2 65.5"/><path class="sil" d="M227.3 87.7 C227.3 78.2 232.5 75.3 236.8 74.9 L245.2 74.9 C249.5 75.3 254.7 78.2 254.7 87.7 Z"/><circle class="sil" cx="241" cy="68.3" r="6.2"/><path class="rim" d="M236 64.4 A6.2 6.2 0 0 1 246 64.4"/><path class="sil" d="M285.9 87 C285.9 77.2 291.3 74.3 295.6 73.8 L304.4 73.8 C308.7 74.3 314.1 77.2 314.1 87 Z"/><circle class="sil" cx="300" cy="67" r="6.4"/><path class="rim" d="M294.9 63 A6.4 6.4 0 0 1 305.1 63"/><path class="sil" d="M345.3 87.7 C345.3 78.2 350.5 75.3 354.8 74.9 L363.2 74.9 C367.5 75.3 372.7 78.2 372.7 87.7 Z"/><circle class="sil" cx="359" cy="68.3" r="6.2"/><path class="rim" d="M354 64.4 A6.2 6.2 0 0 1 364 64.4"/><path class="sil" d="M402.7 89.8 C402.7 79.9 408.1 77 412.6 76.5 L421.4 76.5 C425.9 77 431.3 79.9 431.3 89.8 Z"/><circle class="sil" cx="417" cy="69.6" r="6.5"/><path class="rim" d="M411.8 65.5 A6.5 6.5 0 0 1 422.2 65.5"/><path class="sil" d="M461.1 93.4 C461.1 83.1 466.7 80 471.4 79.5 L480.6 79.5 C485.3 80 490.9 83.1 490.9 93.4 Z"/><circle class="sil" cx="476" cy="72.3" r="6.8"/><path class="rim" d="M470.6 68.1 A6.8 6.8 0 0 1 481.4 68.1"/><path class="sil" d="M518.4 98.3 C518.4 87.7 524.3 84.5 529.2 83.9 L538.8 83.9 C543.7 84.5 549.6 87.7 549.6 98.3 Z"/><circle class="sil" cx="534" cy="76.4" r="7.1"/><path class="rim" d="M528.3 72 A7.1 7.1 0 0 1 539.7 72"/><path class="bench" d="M0 104.5 Q300 66 600 104.5 L600 170 Q300 142 0 170 Z"/><path class="lip" d="M0 104.5 Q300 66 600 104.5"/><circle class="seal" cx="300" cy="118" r="13"/><circle class="seal in" cx="300" cy="118" r="9"/><rect class="plate" x="57.5" y="102.8" width="17" height="4.6" rx="1"/><path class="stub" d="M77 97.3 L73.5 88.8"/><rect class="plate" x="115.5" y="97.9" width="17" height="4.6" rx="1"/><path class="stub" d="M135 92.4 L131.5 83.9"/><rect class="plate" x="174.5" y="94.3" width="17" height="4.6" rx="1"/><path class="stub" d="M194 88.8 L190.5 80.3"/><rect class="plate" x="232.5" y="92.2" width="17" height="4.6" rx="1"/><path class="stub" d="M252 86.7 L248.5 78.2"/><rect class="plate" x="291.5" y="91.5" width="17" height="4.6" rx="1"/><path class="stub" d="M311 86 L307.5 77.5"/><rect class="plate" x="350.5" y="92.2" width="17" height="4.6" rx="1"/><path class="stub" d="M370 86.7 L366.5 78.2"/><rect class="plate" x="408.5" y="94.3" width="17" height="4.6" rx="1"/><path class="stub" d="M428 88.8 L424.5 80.3"/><rect class="plate" x="467.5" y="97.9" width="17" height="4.6" rx="1"/><path class="stub" d="M487 92.4 L483.5 83.9"/><rect class="plate" x="525.5" y="102.8" width="17" height="4.6" rx="1"/><path class="stub" d="M545 97.3 L541.5 88.8"/><ellipse class="shade" cx="412" cy="208" rx="176" ry="11"/><path class="ttop" d="M250 187 L566 187 L586 200 L230 200 Z"/><path class="tedge" d="M230 200 H586 V207 H230 Z"/><path class="tlip" d="M250 187 H566"/><rect class="box" x="290" y="178.5" width="26" height="8.5" rx="1.6"/><circle class="lt g" cx="296.5" cy="182.8" r="1.6"/><circle class="lt a" cx="303" cy="182.8" r="1.6"/><circle class="glow" cx="309.5" cy="182.8" r="5"/><circle class="lt r" cx="309.5" cy="182.8" r="1.7"/><ellipse class="box" cx="346" cy="189.5" rx="7.5" ry="2.5"/><path class="neck" d="M346 188.5 C346 172 352 162 365 157"/><rect class="cap" x="362" y="151.6" width="14" height="6.8" rx="3.4" transform="rotate(-24 365 157)"/><rect class="glass" x="534" y="176.5" width="7.5" height="11" rx="1.5"/><path class="wit" d="M340 220 C343 188 358 174 388 167 C396 165 402 161 402 154 L402 146 L420 146 L420 154 C420 161 426 165 434 167 C464 174 480 188 482 220 Z"/><path class="wit" d="M461 190 C462 200 484 204 486 192 L487 158 L470.5 158 Z"/><path class="wit" d="M469 160 L469 138 C465 136 461.5 131 462.3 127.5 C463.2 124.5 466.5 125 467.6 127.6 L469 131 L469 120 C469 116.6 473.2 116.6 473.3 120 L473.4 116.5 C473.5 113 477.9 113 478 116.5 L478.1 118 C478.2 114.6 482.5 114.6 482.6 118 L482.7 122 C482.8 118.9 486.9 118.9 487 122 L487.6 160 Z"/><ellipse class="wit" cx="411" cy="130" rx="15.5" ry="18"/><path class="rim w" d="M398.5 119.5 A15.5 18 0 0 1 423.5 119.5"/><path class="rim w" d="M350 192 C356 180 368 173.5 388 168.5"/><path class="rim w" d="M434 168.5 C445 171 453 174.5 459 179"/><path class="rim w" d="M469.8 120 C470 117.6 472.4 117.6 472.6 120 M474.2 116.5 C474.4 114 477 114 477.2 116.5 M478.9 118 C479.1 115.6 481.6 115.6 481.8 118 M483.5 122 C483.7 119.8 486 119.8 486.2 122"/></g></svg>
     <div class="herotext">
-    <div class="topline"><p class="kick">A persuasion masterclass from the Huang and Lutnick Senate hearings</p><p class="prog" id="prog"></p></div>
-    <h1>Speaking Under Oath</h1>
+    <div class="topline"><p class="kick">Comms in Crisis and Persuasion Under Pressure</p><p class="prog" id="prog"></p></div>
+    <h1 aria-label="Under Oath: Mastering the Hot Seat"><span class="pre">Under Oath</span>Mastering the Hot Seat</h1>
     <p class="lede"><span class="dt">Two Senate hearings, one scandal. </span>For each key moment, read the question, try an answer if you like, then see what he said, the lesson and the lenses. The <a href="guide.html">written guide</a> has the full verdict, the playbook<span class="dt">, the trainer's kit</span> and the sources.</p>
     </div>
    </div>
