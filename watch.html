@@ -303,11 +303,11 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
     S.clipEnd = endAt || null;
     S.prompted[m.id] = false;
     if (S.failed || !S.ready) { if (S.failed) watching(m); return; }
-    var vid = V[m.side].id, st = S.player.getPlayerState();
-    // not started, cued or ended: load at the moment. Otherwise jump. tick() repeats the jump until it holds (YouTube ignores it during an ad).
-    if (S.vid !== vid || st === -1 || st === 5 || st === 0) { S.player.loadVideoById({videoId: vid, startSeconds: m.t}); S.vid = vid; }
-    else { S.player.seekTo(m.t, true); S.player.playVideo(); }
-    S.pending = {t: m.t, until: performance.now() + 90000, tried: performance.now()};
+    var vid = V[m.side].id;
+    // Load at the moment's start. YouTube may play adverts first and then starts the hearing at this second;
+    // a plain jump can be ignored while an advert plays, so the page never jumps mid-advert.
+    S.player.loadVideoById({videoId: vid, startSeconds: m.t}); S.vid = vid;
+    S.pending = {t: m.t};
     S.last = m.t; S.lastWall = performance.now(); watching(m);
   }
   function play(id){ var m = byId[id]; if (m) loadClip(m); }
@@ -344,22 +344,14 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
     if (!S.ready || !S.player || !S.player.getCurrentTime) return;
     var t = S.player.getCurrentTime(), st = S.player.getPlayerState();
     var sd = S.vid === V.h.id ? 'h' : 'l';
-    // an advert: YouTube reports the advert's own short length instead of the three-hour hearing
-    var d = S.player.getDuration ? S.player.getDuration() : 0;
-    if (d > 0 && d < 1200) {
-      $('now').textContent = 'YouTube is showing an advert. The hearing continues right after it.';
-      if (S.pending) S.pending.until = performance.now() + 90000;
-      S.last = null; S.lastWall = performance.now(); return;
-    }
     if (S.side !== 'p') $('head').style.left = (100 * t / V[sd].dur) + '%';
     $('now').textContent = fmt(t) + ' of ' + fmt(V[sd].dur);
     var now = performance.now();
     if (S.pending) {
-      if (Math.abs(t - S.pending.t) < 8 || now > S.pending.until) { S.pending = null; }
-      else {
-        if ((st === 1 || st === 2) && now - S.pending.tried > 1500) { S.player.seekTo(S.pending.t, true); if (st === 2) S.player.playVideo(); S.pending.tried = now; }
-        S.last = t; S.lastWall = now; return;
-      }
+      // waiting for the hearing to reach the moment: adverts report their own time, from zero
+      if (Math.abs(t - S.pending.t) < 8) { S.pending = null; }
+      else if (st === 1 && t > 240 && Math.abs(t - S.pending.t) > 30) { S.pending = null; }   // the viewer moved elsewhere with YouTube's own controls
+      else { $('now').textContent = 'Waiting for YouTube. An advert may play first; the moment starts right after it.'; S.last = null; S.lastWall = now; return; }
     }
     if (st !== 1) { S.last = t; S.lastWall = now; return; }          // only act while playing
     // a jump is a seek: the video moved much more, or less, than the time that passed at this speed
