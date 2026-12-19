@@ -27,7 +27,13 @@ body[data-reading="a"] .rb,body[data-reading="b"] .ra{display:none!important}
 <body data-reading="a">
 
 <style>
-.mast{background:var(--surface);border-bottom:1px solid var(--line);padding:2rem 0 1.5rem}
+.mast{background:var(--surface);border-bottom:1px solid var(--line);padding:0 0 1.5rem}
+/* the banner: the owner's pen sketch of a hearing room, as a strip across the top of the guide */
+.frontis{display:block;height:clamp(11rem,24vw,18.5rem);background:#1d1d1d;border-bottom:1px solid var(--line);margin-bottom:1.6rem;overflow:hidden}
+.frontis img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 84%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .frontis img{filter:brightness(.82)}}
+:root[data-theme="dark"] .frontis img{filter:brightness(.82)}
+.mast h1 .pre{display:block;margin-bottom:.3rem;font-size:.46em;line-height:1.2;color:var(--muted)}
 .eyebrow,.sw-label,.kicker,.sub,.lbl,.phase{font:500 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .mast h1{font-size:clamp(2.1rem,7vw,3.2rem);margin:.5rem 0 .6rem}
 .lede{font-size:1.125rem;color:var(--muted);max-width:38rem}
@@ -66,9 +72,13 @@ body[data-reading="a"] .rb,body[data-reading="b"] .ra{display:none!important}
 .mini button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 </style>
 <header class="mast">
+  <picture class="frontis">
+    <source type="image/webp" srcset="sketch-900.webp 900w, sketch-1400.webp 1400w, sketch-2000.webp 2000w" sizes="100vw">
+    <img src="sketch-1400.jpg" alt="" width="2576" height="1106" decoding="async" fetchpriority="high">
+  </picture>
   <div class="wrap">
     <p class="eyebrow">Persuasion masterclass · US Senate Banking Committee · December 2026</p>
-    <h1>Under Oath: Mastering the Hot Seat</h1>
+    <h1 aria-label="Under Oath: Mastering the Hot Seat"><span class="pre">Under Oath</span>Mastering the Hot Seat</h1>
     <p class="lede">Two powerful men, one scandal, the same Senate committee, two weeks apart. What their hearings teach about being believed when you are under attack.</p>
     <div class="faceoff" aria-label="The two witnesses">
       <div class="np"><span class="mono" aria-hidden="true">JH</span><div><p class="np-name">Jensen Huang</p><p class="np-role">Nvidia chief executive</p><p class="np-meta">3 Dec · 3h 10m · 23 senators</p></div></div>
@@ -1618,7 +1628,7 @@ footer{padding:2rem 0 3rem;color:var(--muted);font-size:.82rem}
   </ul></div>
 </section>
 </main>
-<footer><div class="wrap">Reading B is a deliberate steel man of Reading A. Analysis and scoring are one reader's judgment, written 19 December 2026 from public video, transcripts and reporting. The allegations discussed are unproven.</div></footer>
+<footer><div class="wrap">Reading B is a deliberate steel man of Reading A. Analysis and scoring are one reader's judgment, written 19 December 2026 from public video, transcripts and reporting. The allegations discussed are unproven. The banner picture is an illustration made with AI. It does not show the real room or real people.</div></footer>
 
 <script>
 (function(){
