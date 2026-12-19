@@ -39,6 +39,7 @@ main.grid{display:grid;gap:1rem;padding:1rem 0 2rem}
 .stage{min-width:0}
 .player{position:relative;aspect-ratio:16/9;background:#0b0f15;border-radius:8px;overflow:hidden}
 .player iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fallback[hidden]{display:none}
 .fallback{position:absolute;inset:0;display:grid;place-items:center;padding:1.2rem;text-align:center;color:#e7ebf1;background:#0b0f15}
 .fallback p{max-width:30rem;font-size:.95rem}.fallback b{display:block;font:600 1.15rem var(--display);margin-bottom:.4rem}
 .track{position:relative;height:var(--trackH,3.2rem);margin-top:.75rem;background:var(--surface);border:1px solid var(--line);border-radius:7px}
@@ -302,9 +303,11 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
     S.clipEnd = endAt || null;
     S.prompted[m.id] = false;
     if (S.failed || !S.ready) { if (S.failed) watching(m); return; }
-    var vid = V[m.side].id;
-    if (S.vid !== vid) { S.player.loadVideoById({videoId: vid, startSeconds: m.t}); S.vid = vid; }
+    var vid = V[m.side].id, st = S.player.getPlayerState();
+    // not started, cued or ended: load at the moment. Otherwise jump. tick() repeats the jump until it holds (YouTube ignores it during an ad).
+    if (S.vid !== vid || st === -1 || st === 5 || st === 0) { S.player.loadVideoById({videoId: vid, startSeconds: m.t}); S.vid = vid; }
     else { S.player.seekTo(m.t, true); S.player.playVideo(); }
+    S.pending = {t: m.t, until: performance.now() + 90000, tried: performance.now()};
     S.last = m.t; S.lastWall = performance.now(); watching(m);
   }
   function play(id){ var m = byId[id]; if (m) loadClip(m); }
@@ -344,6 +347,13 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
     if (S.side !== 'p') $('head').style.left = (100 * t / V[sd].dur) + '%';
     $('now').textContent = fmt(t) + ' of ' + fmt(V[sd].dur);
     var now = performance.now();
+    if (S.pending) {
+      if (Math.abs(t - S.pending.t) < 8 || now > S.pending.until) { S.pending = null; }
+      else {
+        if ((st === 1 || st === 2) && now - S.pending.tried > 1500) { S.player.seekTo(S.pending.t, true); if (st === 2) S.player.playVideo(); S.pending.tried = now; }
+        S.last = t; S.lastWall = now; return;
+      }
+    }
     if (st !== 1) { S.last = t; S.lastWall = now; return; }          // only act while playing
     // a jump is a seek: the video moved much more, or less, than the time that passed at this speed
     var rate = (S.player.getPlaybackRate && S.player.getPlaybackRate()) || 1;
