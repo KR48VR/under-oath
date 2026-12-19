@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under oath: watch the hearings with notes</title>
+<meta name="description" content="Watch the Huang and Lutnick Senate hearings with notes. The video pauses after each key moment, asks what you would say, then shows a stronger answer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f8;--surface:#fff;--tint:#e9eef5;--ink:#17202c;--muted:#566273;--line:#d5dbe4;--accent:#1f4a7a;--huang:#0d7466;--lutnick:#86396e;--good:#27724a;--mixed:#96600f;--bad:#ab342b;
+--display:"IBM Plex Serif",Georgia,serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f141b;--surface:#171e28;--tint:#1d2633;--ink:#e7ebf1;--muted:#9ba6b5;--line:#2c3644;--accent:#8fb6ec;--huang:#58c9ba;--lutnick:#d897c8;--good:#72c893;--mixed:#e3b45f;--bad:#f19185}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}a{color:var(--accent)}q{quotes:"“" "”"}
+button{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:76rem;margin:0 auto;padding:0 1rem}
+.lbl{font:500 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mast{background:var(--surface);border-bottom:1px solid var(--line);padding:1.4rem 0 1.1rem}
+.mast h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.35rem 0 .4rem}
+.mast .lede{color:var(--muted);max-width:44rem}
+.back{font-size:.9rem}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin-top:1rem}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:none;padding:.5rem .85rem;cursor:pointer;font-size:.92rem;min-height:44px;white-space:nowrap}
+@media (min-width:521px){.sh{display:none}}
+@media (max-width:520px){.dt{display:none}.seg button{padding:.5rem .7rem}}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.seg button.h[aria-pressed="true"]{background:var(--huang);color:var(--surface)}
+.seg button.l[aria-pressed="true"]{background:var(--lutnick);color:var(--surface)}
+.toggle{display:inline-flex;gap:.5rem;align-items:center;font-size:.92rem;cursor:pointer;min-height:44px}
+.toggle input{width:1.15rem;height:1.15rem;accent-color:var(--accent)}
+main.grid{display:grid;gap:1rem;padding:1rem 0 2rem}
+@media (min-width:980px){main.grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}.notes{position:sticky;top:1rem}}
+.stage{min-width:0}
+.player{position:relative;aspect-ratio:16/9;background:#0b0f15;border-radius:8px;overflow:hidden}
+.player iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fallback{position:absolute;inset:0;display:grid;place-items:center;padding:1.2rem;text-align:center;color:#e7ebf1;background:#0b0f15}
+.fallback p{max-width:30rem;font-size:.95rem}.fallback b{display:block;font:600 1.15rem var(--display);margin-bottom:.4rem}
+.track{position:relative;height:var(--trackH,3.2rem);margin-top:.75rem;background:var(--surface);border:1px solid var(--line);border-radius:7px}
+.track .rail{position:absolute;left:1rem;right:1rem;top:var(--railTop,50%);height:4px;margin-top:-2px;background:var(--line);border-radius:2px}
+.track .inner{position:absolute;left:1rem;right:1rem;top:0;bottom:0}
+.mk{position:absolute;transform:translate(-50%,-50%);width:1.7rem;height:1.7rem;border-radius:50%;border:2px solid var(--surface);background:var(--muted);color:var(--surface);font:600 .72rem var(--body);display:grid;place-items:center;cursor:pointer;padding:0}
+.mk:hover{transform:translate(-50%,-50%) scale(1.15)}
+.mk.worked{background:var(--good)}.mk.mixed{background:var(--mixed);border-radius:32%}.mk.backfired{background:var(--bad);border-radius:3px}
+.mk.on{box-shadow:0 0 0 3px var(--accent)}
+.head{position:absolute;top:.25rem;bottom:.25rem;width:2px;background:var(--accent);transform:translateX(-1px);pointer-events:none}
+.tlegend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.8rem;color:var(--muted);margin-top:.35rem}
+.tlegend i{display:inline-block;width:.75rem;height:.75rem;margin-right:.3rem;vertical-align:-1px}
+.tlegend .w{background:var(--good);border-radius:50%}.tlegend .m{background:var(--mixed);border-radius:32%}.tlegend .b{background:var(--bad);border-radius:2px}
+.now{font:500 .78rem var(--mono);color:var(--muted);margin-top:.35rem}
+.notes{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem;min-height:12rem}
+.notes .lbl{display:block;margin-bottom:.35rem}
+.notes h2{font-size:1.25rem;margin-bottom:.3rem}
+.notes .who{font-size:.9rem;color:var(--muted);margin-bottom:.6rem}
+.side-h{border-top:4px solid var(--huang)}.side-l{border-top:4px solid var(--lutnick)}
+blockquote.pull{margin:.6rem 0;padding:.2rem 0 .2rem .85rem;border-left:4px solid var(--accent)}
+blockquote.pull p{font:500 1.2rem/1.35 var(--display);font-style:italic}
+blockquote.pull cite{display:block;font:500 .75rem var(--mono);color:var(--muted);font-style:normal;margin-top:.25rem}
+.listen{font:500 .75rem var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+details{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.5rem}
+summary{cursor:pointer;font-weight:600;font-size:.92rem;min-height:32px}
+details p{font-size:.93rem;margin-top:.35rem}
+.ask{background:var(--tint);border-radius:7px;padding:.75rem .85rem;margin:.6rem 0}
+.ask p{font-weight:500}
+textarea{width:100%;min-height:5.2rem;margin-top:.5rem;font:400 .95rem/1.5 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:6px;padding:.55rem .65rem;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem;align-items:center}
+.btn{border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:6px;padding:.45rem .85rem;cursor:pointer;font-size:.9rem;font-weight:500;min-height:44px}
+.btn.primary{background:var(--accent);color:var(--surface)}
+.btn:disabled{opacity:.6;cursor:default}
+.clock{font:600 1rem var(--mono);color:var(--accent);min-width:3ch}
+.reveal{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem}
+.reveal h3{font:600 .95rem var(--body);margin:.6rem 0 .2rem}
+.model{background:var(--tint);border-left:4px solid var(--good);border-radius:0 6px 6px 0;padding:.6rem .8rem;font:500 1.02rem/1.45 var(--display)}
+.pill{display:inline-block;font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:.15rem .55rem;border-radius:999px;border:1.5px solid currentColor}
+.p-worked{color:var(--good)}.p-mixed{color:var(--mixed)}.p-backfired{color:var(--bad)}
+.iftrue{font:500 .72rem var(--mono);color:var(--muted);text-transform:uppercase}
+.chapters{padding-bottom:2rem}
+.chapters h2{font-size:1.25rem;margin-bottom:.6rem}
+.chlist{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+@media (min-width:720px){.chlist{grid-template-columns:1fr 1fr}}
+.ch{width:100%;display:grid;grid-template-columns:2rem 1fr auto;gap:.6rem;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:.55rem .7rem;cursor:pointer;min-height:44px}
+.ch:hover{border-color:var(--accent)}
+.ch .n{display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;font:600 .78rem var(--mono);color:var(--surface);background:var(--muted)}
+.ch .n.worked{background:var(--good)}.ch .n.mixed{background:var(--mixed);border-radius:32%}.ch .n.backfired{background:var(--bad);border-radius:3px}
+.ch b{display:block;font-weight:600;font-size:.93rem;line-height:1.3}
+.ch small{color:var(--muted);font-family:var(--mono);font-size:.74rem}
+.ch.done b::after{content:"  ✓";color:var(--good)}
+.pairbox{display:grid;gap:.5rem}
+.pair{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:.7rem .85rem;cursor:pointer}
+.pair:hover{border-color:var(--accent)}
+.pair b{display:block;font:600 1rem var(--display)}
+.pair span{font-size:.88rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:1.2rem 0 2.5rem;font-size:.86rem;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body data-reading="a">
+<header class="mast">
+  <div class="wrap">
+    <a class="back" href="index.html">← Back to the masterclass</a>
+    <p class="lbl" style="margin-top:.8rem">Under oath · watch with notes</p>
+    <h1>Watch the hearings, then take the hot seat</h1>
+    <p class="lede">Press play. When a key moment starts, the notes beside the video tell you what to listen for. When it ends, the video pauses and asks what you would have said. Then you can compare your answer with a stronger one.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Choose a hearing">
+        <button type="button" class="h" data-side="h" aria-pressed="true">Huang<span class="dt"> · 3 Dec</span></button>
+        <button type="button" class="l" data-side="l" aria-pressed="false">Lutnick<span class="dt"> · 17 Dec</span></button>
+        <button type="button" data-side="p" aria-pressed="false">Paired<span class="dt"> clips</span></button>
+      </div>
+      <div class="seg" role="group" aria-label="Choose a reading">
+        <button type="button" data-reading="a" aria-pressed="true">A<span class="dt"> · Win the room</span><span class="sh"> · Room</span></button>
+        <button type="button" data-reading="b" aria-pressed="false">B<span class="dt"> · Win the real judge</span><span class="sh"> · Real judge</span></button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="pauseOn" checked> Pause after each key moment</label>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<main class="grid">
+  <div class="stage">
+    <div class="player"><div id="yt"></div>
+      <div class="fallback" id="fallback" hidden><div><b>The video cannot play here</b><p>This viewer blocks embedded videos. The page plays them once it is on your own website. You can still read every note, and open each moment on YouTube at the right second.</p></div></div>
+    </div>
+    <div class="track" id="track"><div class="rail"></div><div class="inner" id="inner"><div class="head" id="head" style="left:0"></div></div></div>
+    <div class="tlegend"><span><i class="w"></i>Worked</span><span><i class="m"></i>Mixed</span><span><i class="b"></i>Backfired</span><span>Verdicts follow the reading you choose. Tap a marker to play that moment.</span></div>
+    <p class="now" id="now" aria-hidden="true"></p>
+  </div>
+  <aside class="notes" id="notes" aria-live="polite"></aside>
+</main>
+
+<section class="chapters">
+  <h2 id="chTitle">Key moments</h2>
+  <ul class="chlist" id="chlist"></ul>
+</section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Video: the full hearings as uploaded to YouTube by CBS News (Huang) and CNBC Television (Lutnick), played through YouTube's own player. Clip times were checked against the captions; end times are approximate. Verdicts, notes and stronger answers are the author's judgment, from the <a href="index.html">masterclass page</a>. The allegations are unproven.</p>
+  </div>
+</footer>
+
+<script>
+var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang", "full": "Jensen Huang", "date": "3 December", "src": "CBS News upload"}, "l": {"id": "8rfPOTqJ6A4", "dur": 11912, "name": "Lutnick", "full": "Howard Lutnick", "date": "17 December", "src": "CNBC Television upload"}}, "moments": [{"id": "h1", "side": "h", "n": 1, "title": "The opening: who I am, before what I did", "who": "Opening statement", "t": 748, "tl": "12:28", "end": 910, "endl": "15:10", "quote": "I'm a proud American.", "speaker": "Jensen Huang", "va": "mixed", "vb": "worked", "what": "He began with his life story. His parents sent him to America at nine. He learned English at school in Kentucky and washed dishes at a Denny's in Oregon. He co-founded Nvidia 33 years ago. He called himself <q>a proud American<\/q>. Then came three principles for keeping America ahead in AI, and a list of new safeguards: a chief compliance officer, a head of global intelligence, a board committee and chip-tracking software.", "readA": "The life story is strong. In a hearing about China, it answers the loyalty question before anyone asks it. The dark suit in place of his usual leather jacket did the same job for the eye. The list of safeguards is good too, because public promises are hard to walk back. The weak part is the middle. The three principles were a case for selling chips abroad, made to a room that had come to hear about a security failure. They used up most of his five minutes before he reached the apology.", "readB": "Putting identity first was right. In a hearing about a suspected spy, his first job was to settle who he is. And the policy section was not written for senators. It told investors and the White House that he is not retreating from selling American chips abroad, which is the administration's own position. He listed reforms without admitting any breach.", "moveA": "Borrow trust with who you are. Then spend your first minute on the thing the room is angry about.", "moveB": "Speak first to the audience that decides your future.", "better": "<b>Own, fix, frame.<\/b> One sentence owning the security lapse. Three changes already made. Then the life story, cut to two lines. Leave the policy pitch for another day.", "drill": null}, {"id": "h2", "side": "h", "n": 2, "title": "The apology that ran out of time", "who": "Opening statement; Chair Tim Scott (R) calls time", "t": 1082, "tl": "18:02", "end": 1160, "endl": "19:20", "quote": "I was unfaithful to my wife.", "speaker": "Jensen Huang", "va": "mixed", "vb": "worked", "what": "About six minutes in, he apologised. He said he had been unfaithful to his wife, had hurt his family, had brought turmoil to the company, took full responsibility and was deeply sorry. The chair told him his time was up. He asked to finish <q>just one paragraph<\/q>.", "readA": "The wording is how an apology should sound: plain, first person, no <i>if anyone was offended<\/i>. Two things let it down. It came last, so it hit the clock, and the picture became a man asking for more time. And it was aimed at the wrong offence. He said sorry for the affair, to his family and his company. The room's charge was about national security. He did not say sorry for that until a closed session a week later.", "readB": "He apologised for what was already public and admitted nothing new. With a criminal inquiry open and shareholders watching, an apology for a security failure, made under oath, is an admission. He kept the apology on the one subject where no law was at stake. Running over time was a small price.", "moveA": "Apologise first, in plain words, for the thing your audience is actually upset about.", "moveB": "Say sorry only for what is already known.", "better": "<b>Lead with it.<\/b> Something like: I made a security mistake that put my company, and maybe my country, at risk. I am sorry. Here is what I have changed. <span class=\"iftrue\">Only if true.<\/span>", "drill": null}, {"id": "h3", "side": "h", "n": 3, "title": "“Was that a true statement?”", "who": "Sen. Elizabeth Warren (D), ranking member", "t": 1900, "tl": "31:40", "end": 2010, "endl": "33:30", "quote": "I made statements that were truthful.", "speaker": "Jensen Huang", "va": "backfired", "vb": "mixed", "what": "Warren read back his earlier public claims that there was no evidence of chips being diverted and that he knew where they went. She asked several times, as a yes or no, whether that was true. He said it was not a lie. Then: <q>I made statements that were truthful.<\/q> Then that it was true in the context of that article.", "readA": "A yes-or-no question about your own words has three safe answers: yes, no, or <i>part of it was wrong and here is which part<\/i>. He chose a fourth, a sentence that sounds drafted by a lawyer. It may have protected him legally. It cost him the room. Warren told him his credibility was on the line and said he seemed to have lied to the public, the government and investors. In Scott Adams's ranking, arguing about the meaning of words is the weakest form of persuasion. She was pressing on fear instead, the third rung: you are under oath.", "readB": "Any one-word answer was a trap. <i>Yes<\/i> invites a perjury charge if documents later disagree. <i>No<\/i> concedes he misled investors. Four legal experts told Reuters that hedged answers are standard for a witness in his position, because a false statement to Congress is a felony. The weakness was the form. A pushback, such as <i>I don't accept that description<\/i>, or a promise to answer in writing would have done the same job and sounded less slippery.", "moveA": "Say yes or no first. Give one sentence of context second.", "moveB": "When yes and no are both traps, push back or promise it in writing. Do not play with words.", "better": "<b>If it was wrong:<\/b> No, Senator. I believed it when I said it. I was wrong to sound that sure, and here is what I know today. <b>If it was right:<\/b> Yes. And here is the one fact that would change my mind. <span class=\"iftrue\">Only if true.<\/span>", "drill": {"q": "A senator reads back something you said in public last year. It now looks wrong. “You are under oath. Was that a true statement? Yes or no.”", "did": "Huang said it was not a lie, and that he had made statements that were truthful. The senator told him his credibility was on the line.", "modelA": "No, Senator. I believed it when I said it. I was wrong to sound that sure. Here is what I know today.", "whyA": "Yes or no comes first. One line of context follows. No lawyer's phrasing.", "modelB": "Senator, I don't accept that description. I said what I believed at the time. I will set out in writing exactly what I knew and when.", "whyB": "A pushback and a promise. No admission, and no playing with the word truthful."}}, {"id": "h4", "side": "h", "n": 4, "title": "“Everything ends with you”", "who": "Sen. Mark Warner (D)", "t": 3369, "tl": "56:09", "end": 3510, "endl": "58:30", "quote": "I'm not going to let you filibuster.", "speaker": "Sen. Mark Warner", "va": "backfired", "vb": "mixed", "what": "Warner got him to agree that the buck stops with the chief executive. He reminded him of his famous 60 direct reports and his habit of knowing every detail. Then he asked why a line saying Nvidia had complied with all export controls had disappeared from his statement since the House session two days earlier. When the answer ran long, Warner said he would not let him <q>filibuster<\/q>. Asked how often the President rang after he resigned, Huang answered plainly: twice, and the Vice President once.", "readA": "For me this did more lasting harm than the jokes that went viral. Huang built his name as the boss who knows everything inside his company. An analysis by Kadoa counted about 35 <i>don't recall<\/i> or <i>don't know<\/i> phrases in this hearing, and found he declined or deflected 19% of questions. Both pictures cannot be true. Each <i>I don't recall<\/i> on a core matter was tested against the brand, and the brand lost. The deleted line also shows that senators compare your drafts. Edits are visible.", "readB": "<i>I don't recall<\/i> is the lawyer's answer wherever memory is imperfect. He never took the Fifth in about 15 hours of testimony, which would have looked far worse. He answered plainly on facts others could confirm, such as the President's calls. But one analyst counted nearly 500 hedges across his two sessions, on about a third of all questions. At that volume the shield became the story.", "moveA": "Your defence has to fit your reputation. If you are known for detail, “I don't recall” sounds like “I won't say”.", "moveB": "Hedge the few facts that can hurt you. Answer the rest plainly.", "better": "<b>Own the gap.<\/b> Yes, it stops with me. That includes what I did not know and should have. I took that line out because I can no longer say it with certainty, and you deserve certainty. <span class=\"iftrue\">Only if true.<\/span>", "drill": null}, {"id": "h5", "side": "h", "n": 5, "title": "Accurate to the letter, and it made things worse", "who": "Sen. Chris Van Hollen (D) at 1:10:03, Sen. Jack Reed (D) at 44:37", "t": 4203, "tl": "1:10:03", "end": 4245, "endl": "1:10:45", "quote": "I did not pay a million dollars for dinner.", "speaker": "Jensen Huang", "va": "backfired", "vb": "mixed", "what": "Van Hollen asked about a reported million-dollar dinner at Mar-a-Lago. Huang said he did not pay a million dollars for dinner, explained he had been in Florida to receive an award, and said he believed Nvidia had given to the inaugural fund. Two senators asked about descriptions of his contact with the Megaspeed executive as nothing unusual, first his spokesman's and then his own. To both he replied that he had simply not shared that the relationship was sexual.", "readA": "Each answer is narrowly accurate and leaves the listener trusting him less. The dinner answer came with some context, which helped. But leading with a denial of the exact wording invites the next question: so what did you pay, and what for? The second answer states the worst fact in his own voice while treating silence as a defence. Reed called it misdirection. People in the room are not marking sentences for accuracy. They are deciding whether they trust the speaker.", "readB": "Narrow, literal answers are what a lawyer drills into a witness. They gave nothing a prosecutor could use. The cost was an ugly clip about the affair, which was public already. He traded embarrassment for safety, and that is usually the right trade.", "moveA": "Answer the question behind the question.", "moveB": "Answer only the question asked when a wider answer could be used against you.", "better": "<b>Close the door yourself.<\/b> I went to a fundraising dinner; here is what was given and to whom. Nothing was asked for and nothing was promised. <span class=\"iftrue\">Only if true.<\/span>", "drill": null}, {"id": "h6", "side": "h", "n": 6, "title": "Kennedy: a clean yes, then a defence nobody believed", "who": "Sen. John Kennedy (R)", "t": 4635, "tl": "1:17:15", "end": 5060, "endl": "1:24:20", "quote": "Yes, sir. I did.", "speaker": "Jensen Huang", "va": "mixed", "vb": "worked", "what": "Kennedy opened by saying he had woken up to television coverage of Huang joking about the whole affair. The day before, on stage at his company's conference, Huang had joked about missing Nvidia for a couple of weeks. Kennedy then asked directly whether he had had an affair with a senior employee. <q>Yes, sir. I did.<\/q> On warning signs about the Megaspeed executive, Huang said he had been going to China for 25 years, that Nvidia began as a video-game company, that nothing raised a red flag and that he should have been more careful. Kennedy said he had <q>seen this vampire movie before<\/q>, and later asked whether Huang thought Elvis was still alive.", "readA": "The clean yes is the best answer he gave all day. It left Kennedy nothing to pull on, and he had to change subject. The innocence defence failed. It asks people to believe that the head of the world's most strategic chip company never saw himself as a target. <i>Naive<\/i> became the Republicans' own word for him, before this hearing and after it. A mistake can be forgiven. Pleading that you did not understand your own job is much harder to come back from. Kennedy also shows why pictures beat explanations. A vampire movie and Elvis are images. <i>It did not raise a red flag<\/i> is an abstraction. And the opening jab came from outside the room. In a crisis nothing you say is offstage.", "readB": "This was the round that went viral. Look at what the clips that spread were about: an affair, a vampire movie, Elvis. Kennedy did press him on leaving his devices unattended, but the lines people shared were not about chips, licences or false statements. He let the senator have his performance, admitted what was public, and did not fight back. Being mocked is cheap. Saying he suspected nothing was also the only safe answer, since saying he did suspect her would be far worse.", "moveA": "Admit cleanly and briefly. Never plead ignorance of your own core job.", "moveB": "Let them have the joke. Protect the fact.", "better": "<b>On the warning signs:<\/b> It should have raised a flag. I missed it. That is why security now reports straight to me. <span class=\"iftrue\">Only if true.<\/span>", "drill": {"q": "A senator lists the warning signs you missed and asks: “None of that raised a red flag?”", "did": "Huang said he had been going to China for 25 years, that the company began in video games, and that nothing raised a red flag. Then he said he should have been more careful.", "modelA": "It should have. I missed it. That is why our head of security now reports straight to me.", "whyA": "Admit the miss before the explanation. Skip the innocence defence.", "modelB": "No, Senator, not at the time. I have since changed how I handle security, and I will take the committee through it.", "whyB": "It states a fact and a change. It does not volunteer a finding of negligence."}}, {"id": "h7", "side": "h", "n": 7, "title": "Two reframes: one failed, one worked", "who": "Sen. Raphael Warnock (D)", "t": 6006, "tl": "1:40:06", "end": 6285, "endl": "1:44:45", "quote": "No one is irreplaceable.", "speaker": "Jensen Huang", "va": "mixed", "vb": "worked", "what": "Why did the President help you get your job back? Huang said the President got no deal for it. On the $25 million his company gave towards the White House ballroom, he said the gift was for the United States' ballroom, not the President's, and called it an honour. Warnock said he did not accept that. Then: do you think you are irreplaceable? He said he did not, and that <q>no one is irreplaceable<\/q>. Would you fire a subordinate who did what you did? He said it would breach the code of conduct, and that in his own case he took it so seriously that he resigned from the company he spent 33 years building. Warnock answered that there is one set of rules for billionaires.", "readA": "Renaming the ballroom is a new label on the same cheque, and the room heard a dodge. The second answer is a real reframe. It points to a fact the other side has to accept: he did step down. Here is a simple test for any reframe. Does it rest on a fact your critic cannot deny? His resignation passes. The ballroom's new name does not.", "readB": "<i>No deal<\/i> and <i>not the President's ballroom<\/i> were said for one listener in Washington. They denied any bargain, under oath, in words the White House could repeat. <i>No one is irreplaceable<\/i> gave his board a usable line as well. The room disliked the answers. They were not for the room.", "moveA": "Reframe with a fact, never with a label.", "moveB": "Know which sentence is for whom.", "better": "<b>On the gift:<\/b> Yes, we gave $25 million to the ballroom project. It bought nothing, and here is who can confirm that. <span class=\"iftrue\">Only if true.<\/span>", "drill": {"q": "A hostile senator asks: “Do you think you're irreplaceable?” Try to predict what Huang said. This is one he got right.", "did": "Huang said he did not. Pressed on whether his deputies were, he said no one is irreplaceable. He added that he took his own breach so seriously that he resigned from the company he spent 33 years building.", "modelA": "No. No one is. I resigned over this, and I am back only because the board asked. I have to earn it again.", "whyA": "A short no. Then a fact the critic cannot deny.", "modelB": "No. No one is.", "whyB": "Both readings agree. Short, true and impossible to quote against him."}}, {"id": "h8", "side": "h", "n": 8, "title": "The values question", "who": "Sen. Jim Banks (R). The same pattern with Sen. Katie Britt (R) from 1:58:52", "t": 9079, "tl": "2:31:19", "end": 9130, "endl": "2:32:10", "quote": "It is for the government to decide.", "speaker": "Jensen Huang", "va": "backfired", "vb": "mixed", "what": "Banks asked whether he believes the Chinese government is committing genocide against the Uyghurs, yes or no. He said he believed what he had read, had not witnessed it himself, and that it is for the government to decide. Earlier Britt had asked, yes or no, whether Nvidia should sell to China at all. He answered that only if the US government decided it should be policy, and said so again when pressed.", "readA": "In a hearing about loyalty, a moral yes-or-no is an identity question: which side are you on? A hedge is heard as an answer. Senators saw a man protecting his China business. His real position on sales was reasonable and could be said in ten words. Spread across several hedged answers, it sounded like evasion.", "readB": "He has staff and customers in China, and Beijing was listening too. A yes makes headlines there. A no ends him in Washington. <i>It is for the government to decide<\/i> is deliberate ambiguity, and each audience hears something it can live with. Senators were annoyed. Nobody could quote him against himself.", "moveA": "On a values question, give the value in one line. Then state the limit of your role.", "moveB": "When two audiences want opposite answers, give neither a headline.", "better": "<b>Short and whole:<\/b> Yes, I accept my government's finding, and Nvidia follows every rule that flows from it. On sales: our best chips, no. Older chips, only where US policy allows. <span class=\"iftrue\">Only if true.<\/span>", "drill": null}, {"id": "h9", "side": "h", "n": 9, "title": "Late and better", "who": "Sen. Kevin Cramer (R) at 2:42:41, Sen. Bernie Moreno (R) at 2:47:24", "t": 9761, "tl": "2:42:41", "end": 10090, "endl": "2:48:10", "quote": "We were not in love.", "speaker": "Jensen Huang", "va": "worked", "vb": "worked", "what": "Cramer offered to assume the two had really been in love. Huang cut in: <q>We were not in love.<\/q> Minutes later Moreno gave him an open door: tell the American people why they should have confidence in you. He said he had made <q>deep personal mistakes<\/q>, had learned painful lessons, and had come to see that Nvidia now sits at the centre of world politics. Then he listed the new compliance, security and intelligence teams.", "readA": "Turning down Cramer's kinder story in five words was quick and right. Never accept a flattering frame that is false, because you will be asked to defend it later. The answer to Moreno is close to what the opening should have been: mistake, lesson, change. It arrived two hours and 47 minutes in, after the clips had been cut. People remember the sharpest moment and the last one. Here those were Kennedy's jokes and a vote to subpoena the next witness.", "readB": "Both readings agree. He refused a false frame in five words, and when a friendlier senator opened a door he walked through it. You cannot schedule your allies. You can be ready when one appears.", "moveA": "Your best 30 seconds belong at the start.", "moveB": "Keep your best 30 seconds ready for the first friendly question.", "better": "", "drill": null}, {"id": "l1", "side": "l", "n": 1, "title": "The opening: 11 September", "who": "Opening statement", "t": 937, "tl": "15:37", "end": 1020, "endl": "17:00", "quote": "National security is personal to me.", "speaker": "Howard Lutnick", "va": "worked", "vb": "worked", "what": "His first words were <q>National security is personal to me.<\/q> On 11 September 2001, he said, terrorists murdered 658 of his friends and colleagues at Cantor Fitzgerald, among them his brother Gary and his best friend. The firm's offices were on floors 101 to 105. He was alive because he was taking his son to his first day of kindergarten. He stood at the door of the North Tower asking people which floor they had come from until Tower 2 collapsed, and then he ran. There were 658 funerals in 40 days. He said he would not sit quietly while being called soft on national security. Then he moved to his record.", "readA": "These are the best two minutes of persuasion in either hearing. He starts on fear and identity, the top two rungs of Scott Adams's ladder. Every detail is a picture or a number. The authority comes from loss, which no senator can question. And it tells the room which lens to use before the first question arrives. He even names the charge against him before they can. The gap: he claims a character and owns no event. There is not one sentence on why it took about 18 months to blacklist Megaspeed. So the first question went straight there, and the authority he had just earned was spent on defence.", "readB": "Both readings rate this highly. Reading B adds a caution. Using 11 September to answer questions about export paperwork can look like a shield, and at least one headline said he had invoked it to defend his record. The stronger the story, the more tightly it must connect to the charge.", "moveA": "Open with a true story that makes your values visible. Then own one thing.", "moveB": "Use your strongest story, and tie it to the question.", "better": "<b>One added sentence<\/b> would have changed the hearing: That is why the 18 months it took to list Megaspeed is mine to explain, and I will. <span class=\"iftrue\">Only if true.<\/span>", "drill": null}, {"id": "l2", "side": "l", "n": 2, "title": "Making news: indictments “very soon”", "who": "Before the questions began; challenged by Sen. Angela Alsobrooks (D) at 2:45:47", "t": 1427, "tl": "23:47", "end": 1445, "endl": "24:05", "quote": "I think these are coming very, very soon.", "speaker": "Howard Lutnick", "va": "mixed", "vb": "mixed", "what": "Before the questions began, he added news: he expected the former Megaspeed executive and an associate to be indicted <q>very soon<\/q>. Later Alsobrooks asked whether he had cleared that announcement with the Justice Department. He said no: he had cleared his sentence, that he expected it, by asking whether he could say it. She called it his spidey sense. The Attorney General later said Lutnick could be right but that he had no such knowledge himself, and that he neither authorises nor forbids what cabinet members say.", "readA": "The instinct is smart. Give reporters a headline that is not about you, and show that your investigators got results. It did lead several stories. But he reached into another department's work, and the Attorney General's distancing turned his news into a question about his own reliability. A forecast you do not control is a loan against your credibility.", "readB": "It moved the day's headlines from his department's delay to suspects about to be charged, and it told his real audience that his investigators had delivered. The Attorney General's distancing came later. It was a gamble, and it bought him a news cycle.", "moveA": "Bring news, but only news that is yours to give.", "moveB": "A bold forecast buys a day of headlines. Be sure you can afford the correction.", "better": "", "drill": null}, {"id": "l3", "side": "l", "n": 3, "title": "Proof from the other side: the $40 billion text", "who": "Chair Tim Scott (R). Repeated at 2:24:21 and 3:06:57", "t": 1563, "tl": "26:03", "end": 1590, "endl": "26:30", "quote": "$40 billion of sales gone because of your licenses.", "speaker": "Huang's text, read out by Lutnick", "va": "worked", "vb": "worked", "what": "Scott asked whether Commerce had shared draft licence terms with Chinese firms. Lutnick said the licences were narrow and reviewed by other departments. Then he said Huang had texted him to complain that the licences had cost Nvidia $40 billion in sales. He said Huang hated them. He also said Nvidia did the right thing when it cut off Megaspeed.", "readA": "The best evidence that you were tough on someone is their own complaint about you. It is specific. It has a number. It comes from the other side, so it carries weight that self-praise never does. And it paints a picture: the angry chief executive, texting. He used it three times, and repetition helps. There was a side effect. The same testimony told investors that the regulator did not believe Huang had endangered security, and that he should not be charged. Nvidia shares closed up nearly 12% that day, in a strong market and on a day the Treasury Secretary hinted at looser chip exports.", "readB": "Both readings agree. Reading B adds the result. Nvidia closed up 11.75% that day, more than $300 billion in value, helped also by a Treasury hint at looser chip exports. He showed the President a Secretary who had been tough on the company and had not broken it.", "moveA": "Let your opponent's words make your case.", "moveB": "Let your opponent's words make your case.", "better": "", "drill": null}, {"id": "l4", "side": "l", "n": 4, "title": "“Fake news”", "who": "Sen. Elizabeth Warren (D), ranking member", "t": 1970, "tl": "32:50", "end": 2110, "endl": "35:10", "quote": "I'm tired of listening to fake news.", "speaker": "Howard Lutnick", "va": "backfired", "vb": "worked", "what": "Warren cited press reports that Commerce had loosened controls, that Nvidia's lawyer had shaped the rules and that cases had died inside the department. He called the reports <q>fake news<\/q>, again and again, talked over her, and told her to stop quoting it. He said the Treasury Secretary was wrong.", "readA": "Seventeen minutes after the 11 September story, the tone went from grave to quarrelsome. The higher you start, the further a squabble drops you. Attacking the messenger leaves the charge standing. It can work with a friendly crowd. It does not work when senators from both parties are nodding along. A Republican, Kennedy, later threw the phrase back at him, and Reed said the committee was tired of fake testimony.", "readB": "Wrong room, right audience. In his political camp a televised fight with this senator is a credential, and <i>fake news<\/i> is the President's own phrase. An apology to her would have been read at home as surrender. The President said the same day that he had defended himself very well. The cost was real: Republicans on the panel were given no reason to defend him.", "moveA": "Dispute one fact. Never the press as a whole.", "moveB": "If your judge is outside the room, speak their language and accept the cost inside it.", "better": "<b>Narrow it:<\/b> Senator, that report is wrong on one point, and the document I am handing you shows it. On your main question, the answer is… <span class=\"iftrue\">Only if true.<\/span>", "drill": null}, {"id": "l5", "side": "l", "n": 5, "title": "A good analogy, then “That's not nice”", "who": "Sen. Jack Reed (D). The exchange on his finances starts at 50:15", "t": 2800, "tl": "46:40", "end": 3058, "endl": "50:58", "quote": "That's not nice.", "speaker": "Howard Lutnick", "va": "mixed", "vb": "mixed", "what": "Asked what his investigators were looking at, he said that was like asking a governor what a detective in Brooklyn is investigating. Minutes later Reed raised a government-backed deal in which, he said, Lutnick's old firm, now run by his sons, was raising the money. He doubted the divestment. Lutnick said he had divested and added <q>That's not nice.<\/q> Reed said he thought the Secretary was serving his own interest. Lutnick said it again. Reed told him he was not nice. The chair, chuckling, moved things on.", "readA": "The detective line is analogy done well: one picture, and his role is clear. Later he did it again with <i>Huawei Junior<\/i> (2:17:43), to show why a blacklist is weak if a company can simply rename itself. But <i>that's not nice<\/i> asks your attacker for kindness. It is a small plea from a big chair, and it gave the day its headline. AP's analysis was built on the word <i>victim<\/i>, and a later senator used exactly that frame against him.", "readB": "I could not hear the tone, and here it matters. On paper <i>that's not nice<\/i> reads as a complaint. But the chair chuckled and the exchange ended in a joke, so it may have landed as a New Yorker's wisecrack. <i>Victim<\/i> was a reporter's word. Even so, he handed his opponents a free clip.", "moveA": "Answer an attack on your integrity with a fact and a document. Never with a complaint.", "moveB": "Wit is fine. Check how it will read in print.", "better": "<b>Fact, proof, stop:<\/b> I divested on this date, and I had no part in that financing. The ethics office signed off. You will have the paperwork today. <span class=\"iftrue\">Only if true.<\/span>", "drill": {"q": "A senator says your department backed a deal while your old firm, now run by your sons, raised the money for it. You say you divested. “I think you're serving your own self-interest, frankly.”", "did": "Lutnick said he had divested and twice told the senator that the remark was not nice. The senator replied that he was not nice.", "modelA": "I see why it looks bad. I divested on this date and had no part in that financing. The ethics office has the record, and you will have it this afternoon.", "whyA": "Name how it looks, then a fact and a proof. No request for kinder treatment.", "modelB": "That is false, Senator. I divested on this date, I had no part in that financing, and the ethics office signed off. I will send you the record.", "whyB": "A flat denial and a proof. Reading B skips the line about how it looks."}}, {"id": "l6", "side": "l", "n": 6, "title": "“Whose throat should I choke?”", "who": "Sen. Thom Tillis (R)", "t": 4264, "tl": "1:11:04", "end": 4305, "endl": "1:11:45", "quote": "Whose throat should I choke on this one?", "speaker": "Sen. Thom Tillis", "va": "backfired", "vb": "worked", "what": "Tillis, from Lutnick's own party, first asked who was responsible for the Megaspeed delay, him or the President. <q>Neither<\/q>, Lutnick said. Then Tillis asked who agreed to suspend a blacklisting rule for a year as part of the trade deal with China. <q>Whose throat should I choke on this one?<\/q> Lutnick named the trade team: the Treasury Secretary and the US Trade Representative. They negotiated the deal in Kuala Lumpur, he said, and he was not there.", "readA": "He may be right on the facts. The documents will show. In the room it failed. A Secretary naming colleagues sounds like a man looking for the exit, and it raises the question of what his own job is. Kennedy, from his own party, later told him he was hurting the President. Outside the room the result is split. The President said that day that he had defended himself very well. But the Treasury Secretary was reported to be seething, and the chair now wants him and the Trade Representative to testify. He widened the crisis inside his own team.", "readB": "He was under oath and was asked who decided. If the trade team decided, saying so is the truthful answer and <i>mine<\/i> would be false. He said <i>trade team<\/i> nearly four dozen times, by CNN's count. That is message discipline. It also puts the record where he needs it before January, when the other party takes the gavel. The next day the President rang to congratulate him and sat him down with the Treasury Secretary. The cost: that colleague was reported to be seething.", "moveA": "Own first. Give context second. Name no colleague as a shield.", "moveB": "Under oath, put on record who decided. Then mend the fence in private, fast.", "better": "<b>Take it:<\/b> Mine. I am the Secretary. The decision to wait was made with the trade team and I agreed to it. Here is why, and here is what I would do differently. <span class=\"iftrue\">Only if true.<\/span>", "drill": {"q": "A senator from your own party asks who agreed to suspend a blacklisting rule for a year in a trade deal. “Whose throat should I choke on this one?”", "did": "Lutnick named two cabinet colleagues. Minutes later another senator from his party said he was hurting the President.", "modelA": "Mine. I am the Secretary. We made that call as a team and I agreed to it. Here is why, and here is what I would change.", "whyA": "Own it in one word. Give context without using a colleague as a shield.", "modelB": "The trade team led the China talks and made that call. I supported it. The documents will show the dates.", "whyB": "Truthful about who decided, said once and without heat. He owns his support for it."}}, {"id": "l7", "side": "l", "n": 7, "title": "Kennedy: coffee, and “technically true”", "who": "Sen. John Kennedy (R)", "t": 4809, "tl": "1:20:09", "end": 5240, "endl": "1:27:20", "quote": "It's technically true.", "speaker": "Howard Lutnick", "va": "backfired", "vb": "mixed", "what": "Kennedy began by asking how many cups of coffee he had drunk that morning. The room laughed. Then he said the claim that Nvidia's private no-sell list is the same as the government's blacklist was plainly untrue. Lutnick replied, three times, that it was <q>technically true<\/q>. Kennedy said he was <q>really hurting the president<\/q> and the country. When the time ran out, Lutnick said it was not fair and not right.", "readA": "<i>Technically<\/i> is a confession. It tells the room you know the plain meaning is against you. He had been defending this ground since the chair's opening round, and even the Republican chair stopped the hearing to explain why the two lists differ. The coffee joke labelled his energy as a problem before he said a word, and a frame set by a joke is hard to fight. AP counted at least five complaints of unfairness during the hearing.", "readB": "To admit the two lists differ is to admit that 18 months of delay mattered, which is the whole charge against him. So he held the line. For Nvidia's own sales the claim points the right way: they did stop. His mistake was one word. <i>Technically<\/i> told everyone he knew the weakness.", "moveA": "When your own side stops defending a point, give it up cleanly.", "moveB": "Hold your ground if you must. Never label it yourself.", "better": "<b>Concede and move:<\/b> They are not the same, Senator. A company's list binds one company. Ours binds everyone. We leaned on theirs for too long, and here is what I have changed. <span class=\"iftrue\">Only if true.<\/span>", "drill": null}, {"id": "l8", "side": "l", "n": 8, "title": "“To the important ones, sure”", "who": "Sen. Catherine Cortez Masto (D)", "t": 5552, "tl": "1:32:32", "end": 5570, "endl": "1:32:50", "quote": "To the important ones, sure.", "speaker": "Howard Lutnick", "va": "backfired", "vb": "backfired", "what": "She read back Huang's account that Lutnick had told him to call whenever he needed access to the President, and asked whether every chief executive gets that offer. <q>To the important ones, sure.<\/q> The biggest companies in America, he added.", "readA": "It is a quick, honest-sounding aside, given under yes-or-no pressure. It confirmed the story senators were already telling, about access for the powerful. One loose phrase can undo an hour of careful answers. Before you speak, ask what headline the sentence makes when it stands alone.", "readB": "Reading B has no defence to offer. It was an unforced aside that helped nobody he needed.", "moveA": "Every sentence must survive being quoted alone.", "moveB": "Every sentence must survive being quoted alone.", "better": "<b>Same fact, safer:<\/b> Any company with business before my department can reach my office. Access to the President is not mine to offer. <span class=\"iftrue\">Only if true.<\/span>", "drill": null}, {"id": "l9", "side": "l", "n": 9, "title": "Fighting the gavel", "who": "Sen. Katie Britt (R), Chair Tim Scott (R), then Sen. Andy Kim (D) at 2:12:00", "t": 7534, "tl": "2:05:34", "end": 7935, "endl": "2:12:15", "quote": "Can I have 20 seconds to respond? No, sir.", "speaker": "Howard Lutnick and Chair Tim Scott", "va": "backfired", "vb": "backfired", "what": "After Britt's round he asked the chair for 20 seconds to reply. <q>No, sir.<\/q> Kim then said he had no confidence in him and called on him to resign. Lutnick answered that this was just so not right.", "readA": "The clock belongs to the committee. To ask for time and be refused by a chair from your own party is a picture of lost control. Earlier the chair had cut in to correct him on the two lists and had not let him respond. Huang met the same clock two weeks before and was allowed one more paragraph. Lutnick was not. The lesson for any hot seat: say your most important sentence first, every time, because you may not get a second one.", "readB": "Both readings agree. To ask and be refused is a loss in any game.", "moveA": "Put the key sentence first. Never argue with the chair.", "moveB": "Put the key sentence first. Never argue with the chair.", "better": "", "drill": null}, {"id": "l10", "side": "l", "n": 10, "title": "Half a concession", "who": "Sen. Lisa Blunt Rochester (D)", "t": 9376, "tl": "2:36:16", "end": 9525, "endl": "2:38:45", "quote": "In some respects I have responsibility.", "speaker": "Howard Lutnick", "va": "backfired", "vb": "mixed", "what": "She asked whether he took any accountability. He said that <q>in some respects<\/q> he had responsibility, because he is the Secretary of Commerce. He went straight on to the review committee that, he said, makes that decision, and the trade team. She said he had taken on a victim mentality, and that if he lost his job he would still have a house, or rather houses.", "readA": "The concession lasted about three seconds. <i>In some respects<\/i> shrank it, and the next sentence erased it. A concession only works if it stands alone long enough to be heard. Her reply is the line people remember from this exchange, because it is a picture.", "readB": "A full <i>yes, I am accountable<\/i> becomes the headline: Secretary admits failure. That headline would land on the President as much as on him. <i>In some respects<\/i> gave critics nothing to quote and kept his testimony consistent from start to finish. The line about houses stung. It did not move his position.", "moveA": "Concede, then stop. No “but”.", "moveB": "If a concession would become the story, do not make it.", "better": "<b>Three words, then silence:<\/b> Yes. I am. <span class=\"iftrue\">Only if true.<\/span> Then the fix.", "drill": {"q": "After two hours of you explaining who else was responsible, a senator asks: “Do you take any accountability?”", "did": "Lutnick said that in some respects he had responsibility, then returned to the committee and the trade team. The senator said he had a victim mentality.", "modelA": "Yes. I am accountable for it. Here is the first thing I have changed.", "whyA": "A concession works only if it stands alone. Then one fix.", "modelB": "I am responsible for my department. I have told you what it did and who decided. The record will bear that out.", "whyB": "It accepts the office without accepting the failure, and gives no new headline."}}, {"id": "l11", "side": "l", "n": 11, "title": "The ending: “implementer” becomes “hostess”", "who": "Sen. Elizabeth Warren (D), closing round", "t": 11298, "tl": "3:08:18", "end": 11600, "endl": "3:13:20", "quote": "You're just the hostess.", "speaker": "Sen. Elizabeth Warren", "va": "backfired", "vb": "mixed", "what": "Warren asked, yes or no, whether Commerce is the main agency for export controls. He said the President had put the trade team in charge of China policy and that he was an implementer and coordinator. Warren replied that this made him just the <q>hostess<\/q>: others decide and he provides the refreshments. He listed trade deals he had done with other countries. She listed the people his testimony had blamed, starting with the President. She called him a liability, and the hearing ended.", "readA": "He supplied the premise and she supplied the picture. To escape blame he made his own job small, and a small job is easy to mock. Listing your wins while under attack sounds like changing the subject. This was the last real exchange, so it is the one people carried out of the room.", "readB": "The label was sharp and it stuck. But <i>implementer<\/i> is also his actual defence: the policy was set above him and beside him. If the documents bear that out, the smaller job protects him. And his reply listed the deals that were his, which is what his real audience values. He lost the exchange and kept his line.", "moveA": "Never shrink your job to dodge blame. Plan your last line.", "moveB": "Decide which matters more to you: the exchange or the record.", "better": "<b>Keep the job its full size:<\/b> Yes. Commerce holds the pen on that list. On China I used it too slowly because I deferred to the trade talks. That was my call. <span class=\"iftrue\">Only if true.<\/span>", "drill": null}], "pairs": [{"title": "Accurate but unconvincing", "a": "h3", "b": "l7", "q": "Each man defended his own words as accurate. What were his safe answers? Then flip the reading: what does Reading B say?"}, {"title": "Who owns it?", "a": "h4", "b": "l6", "q": "How do you own a decision without naming colleagues, or shrinking your own job?"}, {"title": "An attack on character", "a": "h6", "b": "l5", "q": "Which answer left the senator nowhere to go, and why?"}]};
+(function(){
+  var M = DATA.moments, V = DATA.videos, P = DATA.pairs;
+  var byId = {}; M.forEach(function(m){ byId[m.id] = m; });
+  var VL = {worked:'Worked', mixed:'Mixed', backfired:'Backfired'};
+  var KEY = 'underoath-watch-v1', MAINKEY = 'underoath-v1', store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { store = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+  store.done = store.done || {}; store.drafts = store.drafts || {};
+
+  var S = {side:'h', reading:'a', pause:true, player:null, ready:false, failed:false, vid:null,
+           last:null, prompted:{}, shown:null, mode:'watch', pair:null, pairStep:0, clipEnd:null, timer:null};
+  try { var mainStore = JSON.parse(localStorage.getItem(MAINKEY) || '{}'); if (mainStore.reading === 'b') S.reading = 'b'; } catch(e){}
+  if (location.hash === '#reading-b') S.reading = 'b';
+  if (typeof store.pause === 'boolean') S.pause = store.pause;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function fmt(s){ s = Math.max(0, Math.floor(s)); var h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+    return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); }
+  function side(m){ return m.side; }
+  function list(sd){ return M.filter(function(m){ return m.side === sd; }); }
+  function verdict(m){ return S.reading === 'b' ? m.vb : m.va; }
+  function code(m){ return (m.side === 'h' ? 'H' : 'L') + m.n; }
+  function ytUrl(m){ return 'https://www.youtube.com/watch?v=' + V[m.side].id + '&t=' + m.t + 's'; }
+
+  // ---------- notes panel states
+  function intro(){
+    var sd = S.side === 'p' ? null : S.side;
+    $('notes').className = 'notes';
+    if (S.side === 'p') {
+      $('notes').innerHTML = '<span class="lbl">Paired clips · for trainers and students</span><h2>Same question, two witnesses</h2>' +
+        '<p class="who">Each pair plays a Huang clip, then a Lutnick clip on the same kind of attack, with a pause after each. Pick a pair below.</p>' +
+        '<div class="ask"><p>Tip: say your own answer out loud before you reveal the stronger one. Then switch the reading and compare.</p></div>';
+      return;
+    }
+    var first = list(sd)[0];
+    $('notes').innerHTML = '<span class="lbl">How this works</span><h2>' + esc(V[sd].full) + ', ' + esc(V[sd].date) + '</h2>' +
+      (S.failed ?
+      '<p class="who">' + list(sd).length + ' key moments are marked on the line under the video. Tap one to read its notes, open it on YouTube at the right second, and then take the hot seat.</p>' :
+      '<p class="who">' + list(sd).length + ' key moments are marked on the line under the video. Press play to watch from the start, or tap a marker or a moment below to jump straight to it.</p>' +
+      '<div class="ask"><p>When a moment ends, the video pauses and asks what you would have said. Untick “Pause after each key moment” to watch straight through.</p></div>') +
+      '<div class="row"><button type="button" class="btn primary" data-play="' + first.id + '">Play the first moment</button></div>';
+  }
+  function between(t){
+    var nx = list(S.side).filter(function(m){ return m.t > t; })[0];
+    $('notes').className = 'notes';
+    $('notes').innerHTML = '<span class="lbl">Between key moments</span>' + (nx ?
+      '<h2>Next: ' + esc(code(nx)) + ', ' + nx.title + '</h2><p class="who">Starts at ' + nx.tl + ', in about ' + Math.max(1, Math.round((nx.t - t) / 60)) + ' min.</p>' +
+      '<div class="row"><button type="button" class="btn primary" data-play="' + nx.id + '">Skip to it</button></div>' :
+      '<h2>No more marked moments</h2><p class="who">You have passed the last key moment in this hearing.</p>');
+    S.shown = null;
+  }
+  function watching(m){
+    S.shown = m.id;
+    $('notes').className = 'notes side-' + m.side;
+    $('notes').innerHTML = '<span class="lbl">' + (S.failed ? 'Key moment' : 'Now playing') + ' · ' + code(m) + ' · ' + m.tl + ' to about ' + m.endl + '</span>' +
+      '<h2>' + m.title + '</h2><p class="who">' + m.who + '</p>' +
+      '<p class="listen">Listen for this line</p><blockquote class="pull"><p>“' + esc(m.quote) + '”</p><cite>' + esc(m.speaker) + '</cite></blockquote>' +
+      '<details><summary>What happened</summary><p>' + m.what + '</p></details>' +
+      (S.failed ? '<div class="row"><a class="btn primary" href="' + ytUrl(m) + '" target="_blank" rel="noopener">Open on YouTube at ' + m.tl + '</a><button type="button" class="btn" data-ask="' + m.id + '">Take the hot seat</button></div>' : '');
+    markOn(m.id);
+  }
+  function prompt(m, after){
+    S.shown = m.id;
+    var d = m.drill, who = V[m.side].full.split(' ').pop();
+    var q = d ? d.q : 'You are ' + who + ' at this moment. What is your first sentence?';
+    var k = m.id + '-' + S.reading;
+    $('notes').className = 'notes side-' + m.side;
+    $('notes').innerHTML = '<span class="lbl">Your turn · ' + code(m) + ' · Reading ' + S.reading.toUpperCase() + '</span>' +
+      '<h2>' + m.title + '</h2>' +
+      '<div class="ask"><p>' + q + '</p>' +
+      '<label class="sr" for="draft">Your answer</label><textarea id="draft" placeholder="Write or say your first two sentences. Keep it under 40 words."></textarea>' +
+      '<div class="row"><button type="button" class="btn" id="clockBtn">Start 20-second clock</button><span class="clock" id="clock" aria-live="off"></span></div></div>' +
+      '<div class="row"><button type="button" class="btn primary" id="revealBtn">Show a stronger answer</button></div>' +
+      '<div class="reveal" id="reveal" hidden></div>' +
+      '<div class="row">' + (after || '') + (S.failed ? '<a class="btn" href="' + ytUrl(m) + '" target="_blank" rel="noopener">Watch it on YouTube</a>' : '<button type="button" class="btn" data-replay="' + m.id + '">Replay this moment</button>') + '</div>';
+    var ta = $('draft'); ta.value = store.drafts[k] || '';
+    ta.addEventListener('input', function(){ store.drafts[k] = ta.value; save(); });
+    $('clockBtn').addEventListener('click', function(){ startClock(); });
+    $('revealBtn').addEventListener('click', function(){ reveal(m); });
+    markOn(m.id);
+  }
+  function reveal(m){
+    var d = m.drill, b = S.reading === 'b', v = verdict(m), h = '';
+    h += '<p><span class="pill p-' + v + '">' + VL[v] + '</span> <span class="lbl" style="display:inline">in Reading ' + S.reading.toUpperCase() + '</span></p>';
+    h += '<h3>What was said</h3><blockquote class="pull"><p>“' + esc(m.quote) + '”</p><cite>' + esc(m.speaker) + '</cite></blockquote>';
+    if (d) {
+      h += '<h3>A stronger answer</h3><p class="model">' + esc(b ? d.modelB : d.modelA) + '</p><p style="margin-top:.35rem;font-size:.92rem">' + esc(b ? d.whyB : d.whyA) + '</p>';
+    } else if (!b && m.better) {
+      h += '<h3>A stronger shape</h3><p class="model">' + m.better + '</p>';
+    }
+    h += '<h3>The move</h3><p>' + (b ? m.moveB : m.moveA) + '</p>';
+    h += '<details><summary>' + (b ? 'Reading B: the survival case' : 'My read') + '</summary><p>' + (b ? m.readB : m.readA) + '</p></details>';
+    h += '<p class="lbl" style="margin-top:.6rem">Stronger answers are my rewrites, not what was said. They assume every word is true.</p>';
+    var r = $('reveal'); r.innerHTML = h; r.hidden = false;
+    store.done[m.id] = true; save(); chapters();
+  }
+  function startClock(){
+    clearInterval(S.timer); var n = 20, c = $('clock'); if (!c) return; c.textContent = n;
+    S.timer = setInterval(function(){ n--; var cc = $('clock'); if (!cc) { clearInterval(S.timer); return; }
+      cc.textContent = n > 0 ? n : 'Time'; if (n <= 0) clearInterval(S.timer); }, 1000);
+  }
+
+  // ---------- timeline and chapter list
+  function track(){
+    var inner = $('inner'), head = $('head');
+    inner.querySelectorAll('.mk').forEach(function(x){ x.remove(); });
+    if (S.side === 'p') { $('track').hidden = true; return; }
+    $('track').hidden = false;
+    var dur = V[S.side].dur, w = inner.clientWidth || 600, gap = 100 * 32 / w, rows = [];
+    var placed = list(S.side).map(function(m){
+      var x = 100 * m.t / dur, r = 0;
+      while (r < rows.length && x - rows[r] < gap) r++;
+      rows[r] = x; return [m, x, r];
+    });
+    var n = Math.max(1, rows.length), step = 34;
+    $('track').style.setProperty('--trackH', (n * step + 18) + 'px');
+    $('track').style.setProperty('--railTop', (9 + step / 2) + 'px');
+    placed.forEach(function(p){
+      var m = p[0], b = document.createElement('button'); b.type = 'button';
+      b.className = 'mk ' + verdict(m); b.dataset.play = m.id; b.textContent = m.n;
+      b.style.left = p[1] + '%'; b.style.top = (9 + step / 2 + p[2] * step) + 'px';
+      b.setAttribute('aria-label', code(m) + ', ' + m.tl + ', ' + m.title.replace(/<[^>]+>/g,'') + ', ' + VL[verdict(m)]);
+      inner.insertBefore(b, head);
+    });
+  }
+  var rz; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ track(); if (S.shown) markOn(S.shown); }, 150); });
+  function markOn(id){ document.querySelectorAll('.mk').forEach(function(x){ x.classList.toggle('on', x.dataset.play === id); }); }
+  function chapters(){
+    var ul = $('chlist'); ul.innerHTML = '';
+    if (S.side === 'p') {
+      $('chTitle').textContent = 'Three pairs';
+      P.forEach(function(p, i){
+        var a = byId[p.a], b = byId[p.b], li = document.createElement('li');
+        li.innerHTML = '<button type="button" class="pair" data-pair="' + i + '"><b>' + (i+1) + '. ' + esc(p.title) + '</b><span>' + code(a) + ' Huang, ' + a.tl + ' · then ' + code(b) + ' Lutnick, ' + b.tl + '</span></button>';
+        ul.appendChild(li);
+      });
+      return;
+    }
+    $('chTitle').textContent = V[S.side].full + ': key moments';
+    list(S.side).forEach(function(m){
+      var li = document.createElement('li'), v = verdict(m);
+      li.innerHTML = '<button type="button" class="ch' + (store.done[m.id] ? ' done' : '') + '" data-play="' + m.id + '"><span class="n ' + v + '">' + m.n + '</span>' +
+        '<span><b>' + m.title + '</b><small>' + m.tl + ' · ' + VL[v] + '</small></span><span class="lbl">Play</span></button>';
+      ul.appendChild(li);
+    });
+  }
+
+  // ---------- player
+  function loadClip(m, endAt){
+    S.mode = S.side === 'p' ? 'pair' : 'watch';
+    S.clipEnd = endAt || null;
+    S.prompted[m.id] = false;
+    if (S.failed || !S.ready) { if (S.failed) watching(m); return; }
+    var vid = V[m.side].id;
+    if (S.vid !== vid) { S.player.loadVideoById({videoId: vid, startSeconds: m.t}); S.vid = vid; }
+    else { S.player.seekTo(m.t, true); S.player.playVideo(); }
+    S.last = m.t; S.lastWall = performance.now(); watching(m);
+  }
+  function play(id){ var m = byId[id]; if (m) loadClip(m); }
+  function startPair(i){
+    S.pair = P[i]; S.pairStep = 0;
+    var a = byId[S.pair.a];
+    if (S.failed) { prompt(a, pairNext()); return; }
+    loadClip(a, a.end);
+  }
+  function pairNext(){
+    if (!S.pair) return '';
+    if (S.pairStep === 0) return '<button type="button" class="btn primary" data-pairnext="1">Next: the Lutnick clip</button>';
+    return '';
+  }
+  function pairEnd(){
+    var p = S.pair, a = byId[p.a], b = byId[p.b];
+    $('notes').className = 'notes';
+    $('notes').innerHTML = '<span class="lbl">Pair · ' + esc(p.title) + '</span><h2>Compare the two</h2>' +
+      '<div class="ask"><p>' + esc(p.q) + '</p></div>' +
+      '<p><b>' + code(a) + ' Huang:</b> <span class="pill p-' + verdict(a) + '">' + VL[verdict(a)] + '</span> ' + (S.reading === 'b' ? a.moveB : a.moveA) + '</p>' +
+      '<p style="margin-top:.5rem"><b>' + code(b) + ' Lutnick:</b> <span class="pill p-' + verdict(b) + '">' + VL[verdict(b)] + '</span> ' + (S.reading === 'b' ? b.moveB : b.moveA) + '</p>' +
+      '<p class="who" style="margin-top:.7rem">Now switch the reading at the top and ask which one explains the pair better.</p>';
+    S.pair = null;
+  }
+  function onEnd(m){
+    if (S.prompted[m.id]) return;
+    S.prompted[m.id] = true;
+    if (S.player && S.ready) S.player.pauseVideo();
+    if (S.mode === 'pair' && S.pair) { prompt(m, pairNext() || '<button type="button" class="btn primary" data-pairend="1">Compare the two</button>'); return; }
+    var nx = list(m.side).filter(function(x){ return x.t > m.t; })[0];
+    prompt(m, '<button type="button" class="btn primary" data-resume="1">Keep watching</button>' + (nx ? '<button type="button" class="btn" data-play="' + nx.id + '">Next moment: ' + code(nx) + '</button>' : ''));
+  }
+  function tick(){
+    if (!S.ready || !S.player || !S.player.getCurrentTime) return;
+    var t = S.player.getCurrentTime(), st = S.player.getPlayerState();
+    var sd = S.vid === V.h.id ? 'h' : 'l';
+    if (S.side !== 'p') $('head').style.left = (100 * t / V[sd].dur) + '%';
+    $('now').textContent = fmt(t) + ' of ' + fmt(V[sd].dur);
+    var now = performance.now();
+    if (st !== 1) { S.last = t; S.lastWall = now; return; }          // only act while playing
+    // a jump is a seek: the video moved much more, or less, than the time that passed at this speed
+    var rate = (S.player.getPlaybackRate && S.player.getPlaybackRate()) || 1;
+    var expect = S.lastWall ? (now - S.lastWall) / 1000 * rate : 0;
+    var jumped = S.last !== null && Math.abs((t - S.last) - expect) > 3;
+    S.lastWall = now;
+    list(sd).forEach(function(m){ if (t < m.t - 2) S.prompted[m.id] = false; });
+    var cur = list(sd).filter(function(m){ return t >= m.t - 1 && t < m.end; })[0];
+    if (!jumped && S.last !== null) {
+      var ended = list(sd).filter(function(m){ return S.last < m.end && t >= m.end; })[0];
+      if (ended && (S.pause || S.mode === 'pair')) { S.last = t; onEnd(ended); return; }
+    }
+    if (cur && S.shown !== cur.id) watching(cur);
+    else if (!cur && S.shown && S.mode !== 'pair') between(t);
+    S.last = t;
+  }
+
+  // ---------- events
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('button'); if (!el) return;
+    if (el.dataset.side) {
+      S.side = el.dataset.side; S.pair = null;
+      document.querySelectorAll('[data-side]').forEach(function(b){ b.setAttribute('aria-pressed', b === el); });
+      track(); chapters(); intro();
+      if (S.ready && S.side !== 'p') { var vid = V[S.side].id; if (S.vid !== vid) { S.player.cueVideoById(vid); S.vid = vid; S.last = null; } }
+      return;
+    }
+    if (el.dataset.reading) {
+      S.reading = el.dataset.reading; document.body.dataset.reading = S.reading;
+      document.querySelectorAll('[data-reading]').forEach(function(b){ if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', b === el); });
+      try { var ms = JSON.parse(localStorage.getItem(MAINKEY) || '{}') || {}; ms.reading = S.reading; localStorage.setItem(MAINKEY, JSON.stringify(ms)); } catch(err){}
+      track(); chapters();
+      var open = S.shown && byId[S.shown]; var rv = $('reveal');
+      if (open && rv && !rv.hidden) reveal(open);
+      return;
+    }
+    if (el.dataset.play) { play(el.dataset.play); return; }
+    if (el.dataset.ask) { prompt(byId[el.dataset.ask], ''); return; }
+    if (el.dataset.replay) { play(el.dataset.replay); return; }
+    if (el.dataset.resume) { if (S.ready) S.player.playVideo(); return; }
+    if (el.dataset.pair) { startPair(+el.dataset.pair); return; }
+    if (el.dataset.pairnext) {
+      S.pairStep = 1; var b = byId[S.pair.b];
+      if (S.failed) { prompt(b, '<button type="button" class="btn primary" data-pairend="1">Compare the two</button>'); return; }
+      loadClip(b, b.end); return;
+    }
+    if (el.dataset.pairend) { pairEnd(); return; }
+  });
+  $('pauseOn').checked = S.pause;
+  $('pauseOn').addEventListener('change', function(){ S.pause = this.checked; store.pause = S.pause; save(); });
+
+  function fail(){
+    if (S.ready) return;
+    S.failed = true; $('fallback').hidden = false; if (!S.shown) intro();
+    document.querySelectorAll('.mk').forEach(function(x){ x.title = 'Shows the notes. The video opens on YouTube.'; });
+  }
+  window.onYouTubeIframeAPIReady = function(){
+    clearTimeout(S.failTimer);
+    S.vid = V.h.id;
+    S.player = new YT.Player('yt', {
+      host: 'https://www.youtube-nocookie.com', videoId: V.h.id,
+      playerVars: {rel: 0, playsinline: 1, modestbranding: 1},
+      events: {
+        onReady: function(){ S.ready = true; S.failed = false; $('fallback').hidden = true; setInterval(tick, 250);
+          if (S.side !== 'h' && S.side !== 'p') { S.player.cueVideoById(V[S.side].id); S.vid = V[S.side].id; } },
+        onError: function(){ fail(); },
+        onStateChange: function(ev){
+          if (ev.data === 0 && S.mode === 'pair' && S.shown) { var m = byId[S.shown]; if (m) onEnd(m); }
+        }
+      }
+    });
+  };
+  S.failTimer = setTimeout(fail, 9000);
+  var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = fail; document.head.appendChild(s);
+
+  // first paint
+  document.body.dataset.reading = S.reading;
+  document.querySelectorAll('button[data-reading]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.reading === S.reading); });
+  track(); chapters(); intro();
+})();
+</script>
+<script data-goatcounter="https://kr48vr.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
