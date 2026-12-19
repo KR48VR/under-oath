@@ -21,26 +21,26 @@ a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visibl
 .wrap{max-width:80rem;margin:0 auto;padding:0 1rem}
 .lbl{font:500 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .mast{background:var(--surface);border-bottom:1px solid var(--line);padding:0 0 .8rem}
-/* the hero banner: the owner's illustration of a hearing room fills the right half; the words keep to the left half, on the picture's own dark teal */
-.hero{--band:#0b2a2e;--cream:#f3e3bf;background:var(--band);color:#fff;position:relative;overflow:hidden;margin-bottom:.7rem}
+/* the hero banner: the owner's illustration of a hearing room fills the right half; the words keep to the left half, on the picture's own near-black red */
+.hero{--band:#1a0f0f;--cream:#f1e4cb;background:var(--band);color:#fff;position:relative;overflow:hidden;margin-bottom:.7rem}
 @media (prefers-color-scheme:dark){.hero{border-bottom:1px solid var(--line)}}
-.heropic{position:absolute;z-index:0;top:0;bottom:0;left:50%;right:0;display:block}
-.heropic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 56%;
+.heropic{position:absolute;z-index:0;top:0;bottom:0;left:50%;right:0;display:block;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 14%,#000 30%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 14%,#000 30%)}
+.heropic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 82%;transform:scale(1.16);transform-origin:50% 88%}
 .hero .wrap{position:relative;display:flex;flex-direction:column}
 .herotext{position:relative;z-index:2;display:flex;flex-direction:column;flex:1;padding:.8rem 0 1.3rem}
 .kick{font:500 .86rem var(--body);letter-spacing:.02em;color:var(--cream)}
 .hero .topline{align-items:center}
-.hero .prog{color:#c5d3d1;background:rgba(11,42,46,.82);padding:.2rem .55rem;border-radius:4px;margin-right:-.55rem}.hero .prog b{color:#fff}
+.hero .prog{color:#d8cdc6;background:rgba(26,15,15,.78);padding:.2rem .55rem;border-radius:4px;margin-right:-.55rem}.hero .prog b{color:#fff}
 .hero h1{margin:auto 0 .55rem;padding-top:1rem;color:#fff;font-size:clamp(1.9rem,3.7vw,3.1rem);line-height:1.06;letter-spacing:-.01em}
 .hero h1 .pre{display:block;margin-bottom:.28rem;font-size:.5em;font-weight:600;line-height:1.2;letter-spacing:.01em;color:var(--cream)}
-.hero .lede{color:#dbe5e3;font-size:.96rem}
+.hero .lede{color:#e6ddd6;font-size:.96rem}
 .hero .lede a{color:#fff}.hero a:focus-visible{outline-color:#fff}
 /* from 980 px wide (two columns): words on the left half, picture on the right half; the progress count sits on a dark label at the picture's top corner */
 @media (min-width:980px){.hero .wrap{min-height:14.5rem}.herotext{max-width:calc(50% - .5rem)}.herotext .topline{margin-right:calc(-100% - 1rem)}}
 /* narrower: the picture sits behind the words, under a dark veil, so the words stay easy to read */
-@media (max-width:979px){.heropic{left:0}.heropic img{-webkit-mask-image:none;mask-image:none;object-position:62% 56%}
-  .hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(11,42,46,.93) 0,rgba(11,42,46,.84) 55%,rgba(11,42,46,.7) 100%)}}
+@media (max-width:979px){.heropic{left:0;-webkit-mask-image:none;mask-image:none}.heropic img{transform:none}
+  .hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(26,15,15,.92) 0,rgba(26,15,15,.82) 55%,rgba(26,15,15,.66) 100%)}}
 @media (max-width:979px){.hero .prog{background:none;padding:0;margin:0}.hero .lede{max-width:40rem}}
 @media (max-width:560px){.hero h1{padding-top:.6rem}.herotext{padding:.6rem 0 1rem}}
 
@@ -271,8 +271,8 @@ footer{border-top:1px solid var(--line);padding:1.1rem 0 2.5rem;font-size:.85rem
 <header class="mast">
   <div class="hero">
    <picture class="heropic">
-    <source type="image/webp" srcset="hero-900.webp 900w, hero-1400.webp 1400w, hero-2172.webp 2172w" sizes="(min-width:980px) 50vw, 100vw">
-    <img src="hero-1400.jpg" alt="" width="2172" height="724" decoding="async" fetchpriority="high">
+    <source type="image/webp" srcset="banner-900.webp 900w, banner-1400.webp 1400w, banner-2576.webp 2576w" sizes="(min-width:980px) 50vw, 100vw">
+    <img src="banner-1400.jpg" alt="" width="2576" height="1105" decoding="async" fetchpriority="high">
    </picture>
    <div class="wrap">
     <div class="herotext">
