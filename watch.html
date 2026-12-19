@@ -307,7 +307,7 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
     // Load at the moment's start. YouTube may play adverts first and then starts the hearing at this second;
     // a plain jump can be ignored while an advert plays, so the page never jumps mid-advert.
     S.player.loadVideoById({videoId: vid, startSeconds: m.t}); S.vid = vid;
-    S.pending = {t: m.t};
+    S.pending = {t: m.t, tries: 0, tried: 0};
     S.last = m.t; S.lastWall = performance.now(); watching(m);
   }
   function play(id){ var m = byId[id]; if (m) loadClip(m); }
@@ -348,10 +348,15 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
     $('now').textContent = fmt(t) + ' of ' + fmt(V[sd].dur);
     var now = performance.now();
     if (S.pending) {
-      // waiting for the hearing to reach the moment: adverts report their own time, from zero
-      if (Math.abs(t - S.pending.t) < 8) { S.pending = null; }
-      else if (st === 1 && t > 240 && Math.abs(t - S.pending.t) > 30) { S.pending = null; }   // the viewer moved elsewhere with YouTube's own controls
-      else { $('now').textContent = 'Waiting for YouTube. An advert may play first; the moment starts right after it.'; S.last = null; S.lastWall = now; return; }
+      // Waiting for the hearing itself to reach the moment. During an advert the player does not report
+      // "playing" (state 1), so nothing happens then. After an advert YouTube can start the hearing at 0:00,
+      // so once the hearing is playing, jump to the moment and check that the jump held.
+      if (st === 1 && Math.abs(t - S.pending.t) < 8) { S.pending = null; S.last = t; S.lastWall = now; return; }
+      if (st === 1 && now - S.pending.tried > 2000) {
+        if (S.pending.tries >= 4) { S.pending = null; }   // the viewer is steering with YouTube's own controls
+        else { S.player.seekTo(S.pending.t, true); S.pending.tries++; S.pending.tried = now; }
+      }
+      if (S.pending) { $('now').textContent = 'Waiting for YouTube. An advert may play first; the moment starts right after it.'; S.last = null; S.lastWall = now; return; }
     }
     if (st !== 1) { S.last = t; S.lastWall = now; return; }          // only act while playing
     // a jump is a seek: the video moved much more, or less, than the time that passed at this speed
