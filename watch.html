@@ -587,8 +587,8 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
         if (t - S.pending.ok >= 2) { S.pending = null; wait(false); S.last = t; S.lastWall = nowT; return; }   // it has really played on from there
       } else {
         S.pending.ok = null;
-        if (st === 1 && nowT - S.pending.tried > 2000) {
-          if (S.pending.tries >= 8) S.pending = null;   // the viewer is steering with YouTube's own controls
+        if (st === 1 && nowT - S.pending.tried > 1200) {
+          if (S.pending.tries >= 12) S.pending = null;   // the viewer is steering with YouTube's own controls
           else { p.seekTo(S.pending.t, true); S.pending.tries++; S.pending.tried = nowT; }
         }
       }
