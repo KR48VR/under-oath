@@ -344,6 +344,13 @@ var DATA = {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Huang",
     if (!S.ready || !S.player || !S.player.getCurrentTime) return;
     var t = S.player.getCurrentTime(), st = S.player.getPlayerState();
     var sd = S.vid === V.h.id ? 'h' : 'l';
+    // an advert: YouTube reports the advert's own short length instead of the three-hour hearing
+    var d = S.player.getDuration ? S.player.getDuration() : 0;
+    if (d > 0 && d < 1200) {
+      $('now').textContent = 'YouTube is showing an advert. The hearing continues right after it.';
+      if (S.pending) S.pending.until = performance.now() + 90000;
+      S.last = null; S.lastWall = performance.now(); return;
+    }
     if (S.side !== 'p') $('head').style.left = (100 * t / V[sd].dur) + '%';
     $('now').textContent = fmt(t) + ' of ' + fmt(V[sd].dur);
     var now = performance.now();
