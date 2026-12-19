@@ -5,6 +5,11 @@ A masterclass on persuasion under pressure, built on two US Senate Banking Commi
 - `index.html`: the masterclass. Pick a reading ("win the room" or "win the real judge"), a view (moments, lessons, lenses or compare) and a level of words (Standard, Age 18 or "STE100 style"). Each moment runs in this order: the question, your turn (optional), what he said, a better answer, the lesson, the lenses and the analysis.
 - `guide.html`: the written guide. The full verdict, a steel man, the playbook, a quiz, drills, the trainer's kit and the sources. It is in everyday English only.
 - `watch.html`: the old address of the masterclass. It forwards to `index.html`.
+- `banner-*.webp`, `banner-1400.jpg`: the hero banner of the masterclass. `sketch-*.webp`, `sketch-1400.jpg`: the banner of the written guide. Both pages need their banner files beside them.
+
+The small line above the title is "Comms in Crisis and Persuasion Under Pressure". The names of the two witnesses are in the caption under the title, not in the title, so more hearings can be added without renaming the site.
+
+The two banner pictures are illustrations made with AI. They do not show the real room or real people.
 
 The "STE100 style" words follow the STE100 writing rules (short, active sentences and simple tenses). They are not full STE100: in a check against a copy of the STE100 word list, about two thirds of the words were approved words, and most of the rest are words for this subject that the list does not have.
 

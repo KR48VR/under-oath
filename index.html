@@ -41,7 +41,7 @@ a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visibl
 @media (min-width:1280px){.hero{--split:54%}.herotext .topline{margin-right:calc(-85% - 1rem)}}
 /* narrower: the picture sits behind the words, under a dark veil, so the words stay easy to read */
 @media (max-width:979px){.heropic{left:0;-webkit-mask-image:none;mask-image:none}.heropic img{transform:none}
-  .hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(26,15,15,.92) 0,rgba(26,15,15,.82) 55%,rgba(26,15,15,.66) 100%)}}
+  .hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(26,15,15,.93) 0,rgba(26,15,15,.86) 55%,rgba(26,15,15,.78) 100%)}}   /* at its thinnest the veil still gives the small text 6:1 over a white camera flash */
 @media (max-width:979px){.hero .prog{background:none;padding:0;margin:0}.hero .lede{max-width:40rem}}
 @media (max-width:560px){.hero h1{padding-top:.6rem}.herotext{padding:.6rem 0 1rem}}
 
@@ -165,7 +165,7 @@ textarea{width:100%;min-height:4.6rem;margin-top:.5rem;font:400 .95rem/1.5 var(-
 .rulenote{font-size:.9rem;color:var(--muted);margin-top:.3rem}
 .model{background:var(--tint);border-left:4px solid var(--good);border-radius:0 6px 6px 0;padding:.6rem .8rem;font:500 1.02rem/1.45 var(--display)}
 .pill{display:inline-block;font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:.15rem .55rem;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
-.pill.dim{opacity:.7;border-style:dashed}
+.pill.dim{border-style:dashed;font-weight:400}
 .p-worked{color:var(--good)}.p-mixed{color:var(--mixed)}.p-backfired{color:var(--bad)}
 .iftrue{font:500 .72rem var(--mono);color:var(--muted);text-transform:uppercase}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem}
@@ -256,7 +256,7 @@ body[data-wait] .waitnote{display:block}
 .col{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;min-width:0}
 .col h3{margin-top:.7rem}
 .col .name{font:600 1.1rem var(--display)}
-.col h4{font:600 1.02rem var(--display);margin:.2rem 0 .3rem}
+.col h3.ct{font:600 1.02rem var(--display);margin:.2rem 0 .3rem;text-transform:none;letter-spacing:0;color:var(--ink)}
 .vd{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0}
 .sc{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.4rem}
 .sc th,.sc td{text-align:left;padding:.3rem .4rem;border-top:1px solid var(--line);vertical-align:top}
@@ -264,11 +264,15 @@ body[data-wait] .waitnote{display:block}
 .dots{font:500 .9rem var(--mono);white-space:nowrap}.dots.h{color:var(--huang)}.dots.l{color:var(--lutnick)}
 footer{border-top:1px solid var(--line);padding:1.1rem 0 2.5rem;font-size:.85rem;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:absolute;left:-999rem;top:.5rem;z-index:60;background:var(--surface);color:var(--ink);padding:.55rem .9rem;border-radius:6px;border:2px solid var(--accent);font-weight:600}
+.skip:focus{left:.5rem}
+main:focus{outline:none}
 @media (max-width:979px) and (min-height:520px){.stage{display:contents}.players{position:sticky;top:0;z-index:6;margin:0 -1rem}.pbox{border-radius:0}.book{scroll-margin-top:calc(56.25vw + .5rem)}}
 @media (min-width:760px) and (max-width:979px){body[data-mode="compare"] .players{position:static;margin:0}body[data-mode="compare"] .pbox{border-radius:8px}body[data-mode="compare"] .book{scroll-margin-top:.5rem}}
 </style>
 </head>
 <body data-reading="a" data-mode="moments">
+<a class="skip" href="#main" onclick="var m=document.getElementById('main');m.focus();m.scrollIntoView();return false">Skip to the video and the moments</a>
 <header class="mast">
   <div class="hero">
    <picture class="heropic">
@@ -321,7 +325,7 @@ footer{border-top:1px solid var(--line);padding:1.1rem 0 2.5rem;font-size:.85rem
 </header>
 
 <div class="wrap">
-<main class="grid">
+<main class="grid" id="main" tabindex="-1">
   <div class="stage">
     <div class="players" id="players"><div class="pbox h" id="box-h"><div id="yt-h"></div></div><div class="pbox l off" id="box-l"><div id="yt-l"></div></div></div>
     <p class="novideo" id="novideo" hidden>The video cannot play inside this viewer. Everything else works here, and each clip opens on YouTube at the right second. For the version with the video built in, open <a href="https://kr48vr.github.io/under-oath/" target="_blank" rel="noopener">kr48vr.github.io/under-oath</a>.</p>
@@ -761,7 +765,7 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
     if (!st) return h + '<p class="secnote" style="margin-top:.5rem">No marked moment on this side' + (T.kind === 'lens' ? ' in Reading ' + S.reading.toUpperCase() : '') + '.</p></div>';
     if (arr.length > 1) h += '<div class="clipbs">' + arr.map(function(x, j){ return clipBtn(x.m, 'data-cmpclip="' + sd + ':' + j + '" aria-pressed="' + (j === i) + '"'); }).join('') + '</div>';
     var m = byId[st.m], playing = S.clip && S.clip.m === m && S.cur === sd && S.cmp.playing === sd;
-    h += '<p class="lbl" style="margin-top:.6rem">' + code(m) + ' · ' + fmt(st.s) + ' to about ' + fmt(st.e) + ' · ' + dur(st.s, st.e) + '</p><h4>' + m.title + '</h4><div class="vd">' + pills(m) + '</div><div class="row" style="margin-top:.3rem">';
+    h += '<p class="lbl" style="margin-top:.6rem">' + code(m) + ' · ' + fmt(st.s) + ' to about ' + fmt(st.e) + ' · ' + dur(st.s, st.e) + '</p><h3 class="ct">' + m.title + '</h3><div class="vd">' + pills(m) + '</div><div class="row" style="margin-top:.3rem">';
     if (S.failed) h += '<a class="btn primary" href="' + ytUrl(m, st.s) + '" target="_blank" rel="noopener">Watch on YouTube from ' + fmt(st.s) + '</a>';
     else if (playing) h += '<button type="button" class="btn" data-stop="1">Stop</button>';
     else h += '<button type="button" class="btn primary" data-cmpplay="' + sd + '">' + (S.cmp.seen[S.cmp.key + sd + i] ? 'Replay ' : 'Play ') + v.name + '\'s clip</button>';
@@ -814,7 +818,7 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
       var m = p[0], b = document.createElement('button'); b.type = 'button';
       b.className = 'mk ' + verdict(m); b.dataset.play = m.id; b.textContent = m.n;
       b.style.left = p[1] + '%'; b.style.top = (9 + stp / 2 + p[2] * stp) + 'px';
-      b.setAttribute('aria-label', code(m) + ', ' + m.tl + ', ' + plain(m.title) + ', ' + VL[verdict(m)]);
+      b.setAttribute('aria-label', m.n + '. ' + plain(m.title) + ', ' + V[m.side].name + ', ' + m.tl + ', ' + VL[verdict(m)]);
       inner.insertBefore(b, head);
     });
     $('tside').textContent = 'Tap a marker to play that moment.';
@@ -846,7 +850,7 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
     if (!P.ok) P = place(cw, MAXL + 2);
     box.style.height = (top0 + P.rows * lh) + 'px';
     cards.innerHTML = P.pos.map(function(p){ var m = p.m, v = verdict(m);
-      return '<button type="button" class="mi' + (store.done[m.id] ? ' done' : '') + (S.shown === m.id ? ' on' : '') + '" data-open="' + m.id + '" title="' + m.tl + ' · ' + VL[v] + '" aria-label="' + code(m) + ', ' + m.tl + ', ' + esc(plain(m.title)) + ', ' + VL[v] + '" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + cw + 'px"><span class="n ' + v + '">' + m.n + '</span><b>' + m.title + '</b></button>'; }).join('');
+      return '<button type="button" class="mi' + (store.done[m.id] ? ' done' : '') + (S.shown === m.id ? ' on' : '') + '" data-open="' + m.id + '" title="' + m.tl + ' · ' + VL[v] + '" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + cw + 'px"><span class="n ' + v + '">' + m.n + '</span><b>' + m.title + '</b><span class="sr">, ' + m.tl + ', ' + VL[v] + '</span></button>'; }).join('');
     // a line from each marker to its card: straight down inside the timeline, then a gentle curve to the card
     svg.innerHTML = P.pos.map(function(p){ var x1 = p.x + 19, y1 = p.y, y0 = p.my + 1, k = y1 - tb;
       return '<path class="' + verdict(p.m) + (S.shown === p.m.id ? ' on' : '') + '" data-for="' + p.m.id + '" d="M' + p.mx.toFixed(1) + ' ' + y0.toFixed(1) + ' L' + p.mx.toFixed(1) + ' ' + tb.toFixed(1) +
@@ -878,6 +882,7 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
       events: {
         onReady: function(){
           o.ready = true;
+          var fr = $('yt-' + side); if (fr && fr.tagName === 'IFRAME') fr.title = V[side].full + ', Senate hearing of ' + V[side].date + ' 2026: YouTube video player';
           if (!S.ready) { S.ready = true; clearTimeout(S.failTimer); S.failed = false; setInterval(tick, 250); redraw(); }
           if (o.q) { var f = o.q; o.q = null; f(); }
         },
