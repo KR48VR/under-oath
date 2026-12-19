@@ -53,13 +53,35 @@ a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visibl
 .mk.worked{background:var(--good)}.mk.mixed{background:var(--mixed);border-radius:32%}.mk.backfired{background:var(--bad);border-radius:3px}
 .mk.on{box-shadow:0 0 0 3px var(--accent)}
 .head{position:absolute;top:.25rem;bottom:.25rem;width:2px;background:var(--accent);transform:translateX(-1px);pointer-events:none}
+.mindex{position:relative;margin:.3rem 0 .6rem}
+.mindex[hidden]{display:none}
+#mlines{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#mlines path{fill:none;stroke-width:1.5;opacity:.55}
+#mlines path.on{stroke-width:2.5;opacity:1}
+#mlines .worked{stroke:var(--good)}#mlines .mixed{stroke:var(--mixed)}#mlines .backfired{stroke:var(--bad)}
+.mi{position:absolute;height:46px;display:grid;grid-template-columns:1.5rem 1fr;gap:.4rem;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:.3rem .45rem;cursor:pointer;color:var(--ink);box-sizing:border-box;overflow:hidden}
+.mi:hover{border-color:var(--accent)}
+.mi.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.mi .n{display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;font:600 .72rem var(--mono);color:var(--surface);background:var(--muted)}
+.mi .n.worked{background:var(--good)}.mi .n.mixed{background:var(--mixed);border-radius:32%}.mi .n.backfired{background:var(--bad);border-radius:3px}
+.mi b{font:600 .74rem/1.22 var(--body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mi.done b::after{content:" ✓";color:var(--good)}
+.mk{z-index:2}
 .tlegend{display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-size:.78rem;color:var(--muted)}
 .tlegend i{display:inline-block;width:.7rem;height:.7rem;margin-right:.3rem;vertical-align:-1px}
 .tlegend .w{background:var(--good);border-radius:50%}.tlegend .m{background:var(--mixed);border-radius:32%}.tlegend .b{background:var(--bad);border-radius:2px}
 .now{font:500 .76rem var(--mono);color:var(--muted)}
 @media (min-width:980px){
-  body:not([data-mode="compare"]) .grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;gap:1.2rem}
-  body:not([data-mode="compare"]) .stage{position:sticky;top:.75rem}
+  body:not([data-mode="compare"]) .grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:1.5rem}
+  body:not([data-mode="compare"]) .stage{position:sticky;top:.75rem;max-height:calc(100vh - 1.5rem);overflow-y:auto;overflow-x:hidden;padding:3px}
+  body[data-mode="moments"] #p-list{display:none}          /* the list of moments now sits under the timeline */
+  .card{padding:1.35rem 1.5rem 1.5rem}
+  .card h3{margin-top:1.5rem;margin-bottom:.4rem}
+  .card h2{font-size:1.45rem;line-height:1.25;margin-top:.35rem}
+  .card .who{margin-bottom:.8rem}
+  .askq{font-size:1.05rem;line-height:1.6}
+  .card details.fold{margin-top:1rem}
+  .card .row{margin-top:.2rem}
   .hearings,.track{margin-top:.7rem}.tlegend{margin-top:.35rem}
 }
 body[data-mode="compare"] .hearings,body[data-mode="compare"] .track,body[data-mode="compare"] .tlegend{display:none}
@@ -82,7 +104,11 @@ details p{font-size:.93rem;margin-top:.35rem}
 .ask,.watchfor{background:var(--tint);border-radius:7px;padding:.7rem .85rem;margin:.6rem 0}
 .ask p{font-weight:500}.watchfor p{font-size:.95rem}
 .ask.hl{box-shadow:0 0 0 2px var(--accent)}
-.ask .after{font-size:.82rem;color:var(--muted);margin-top:.5rem}
+details.try{background:var(--tint);border-radius:8px;padding:0 .8rem;margin:.7rem 0 .2rem}
+details.try[open]{padding-bottom:.8rem}
+details.try.hl{box-shadow:0 0 0 2px var(--accent)}
+.tryq{font-weight:500}
+.row.next{margin-top:.6rem}
 .toggle select{font:inherit;font-size:.9rem;padding:.3rem .4rem;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-height:36px;margin-left:.35rem;max-width:100%}
 textarea{width:100%;min-height:4.6rem;margin-top:.5rem;font:400 .95rem/1.5 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:6px;padding:.55rem .65rem;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem;align-items:center}
@@ -221,7 +247,7 @@ footer{border-top:1px solid var(--line);padding:1.1rem 0 2.5rem;font-size:.85rem
       <label class="toggle"><input type="checkbox" id="quizOn"> Lens quiz</label>
       <div class="ctl"><span class="lbl" id="l-lang">3 · Words</span><div class="seg" role="group" aria-labelledby="l-lang" id="langs">
         <button type="button" data-lang="p" aria-pressed="true" title="Everyday English, written for an 18-year-old">Everyday</button>
-        <button type="button" data-lang="s" aria-pressed="false" title="Simplified English, written to the STE100 rules">STE100</button>
+        <button type="button" data-lang="s" aria-pressed="false" title="Simplified English, written to the STE100 writing rules">STE100 style</button>
       </div></div>
     </div>
   </div>
@@ -234,6 +260,7 @@ footer{border-top:1px solid var(--line);padding:1.1rem 0 2.5rem;font-size:.85rem
     <p class="novideo" id="novideo" hidden>The video cannot play inside this viewer. Everything else works here, and each clip opens on YouTube at the right second. For the version with the video built in, open <a href="https://kr48vr.github.io/under-oath/" target="_blank" rel="noopener">kr48vr.github.io/under-oath</a>.</p>
     <div class="hearings"><div class="seg" role="group" aria-label="Choose who to watch"><button type="button" class="h" data-side="h" aria-pressed="true">Huang · 3 Dec</button><button type="button" class="l" data-side="l" aria-pressed="false">Lutnick · 17 Dec</button></div><p class="now" id="now" aria-hidden="true"></p></div>
     <div class="track" id="track"><div class="rail"></div><div class="inner" id="inner"><div class="head" id="head" style="left:0"></div></div></div>
+    <div class="mindex" id="mindex" hidden><svg id="mlines" aria-hidden="true" focusable="false"></svg><div id="mcards"></div></div>
     <div class="tlegend"><span><i class="w"></i>Worked</span><span><i class="m"></i>Mixed</span><span><i class="b"></i>Backfired</span><span id="tside"></span></div>
   </div>
   <section class="book" id="book" aria-label="Workbook">
@@ -246,7 +273,7 @@ footer{border-top:1px solid var(--line);padding:1.1rem 0 2.5rem;font-size:.85rem
 
 <footer>
   <div class="wrap">
-    <p>Video: the full hearings as uploaded to YouTube by CBS News (Huang) and CNBC Television (Lutnick), played through YouTube's own player. YouTube may show adverts, mostly when a hearing first starts and sometimes when you jump to a new clip; this page cannot remove them, and it waits for them to finish. Clip times were checked against the captions; end times are approximate. Verdicts, lens picks, lessons and stronger answers are the author's judgment. Sources and limits are in the <a href="guide.html#sources">written guide</a>. The allegations are unproven. The STE100 words follow the STE100 writing rules: short, active sentences and simple tenses. Words for this subject, such as senator, oath and apology, are added to it. The text was not checked against the official STE100 dictionary.</p>
+    <p>Video: the full hearings as uploaded to YouTube by CBS News (Huang) and CNBC Television (Lutnick), played through YouTube's own player. YouTube may show adverts, mostly when a hearing first starts and sometimes when you jump to a new clip; this page cannot remove them, and it waits for them to finish. Clip times were checked against the captions; end times are approximate. Verdicts, lens picks, lessons and stronger answers are the author's judgment. Sources and limits are in the <a href="guide.html#sources">written guide</a>. The allegations are unproven. The "STE100 style" words follow the STE100 writing rules: short, active sentences and simple tenses. They are not full STE100. In a check against a copy of the STE100 word list, about two thirds of the words were approved words. Most of the others are words for this subject, such as senator, oath and apology, which that list does not have.</p>
   </div>
 </footer>
 
@@ -483,11 +510,11 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
     if (!hot) h += '<div class="ask"><span class="lbl">The point</span><p>' + esc(st.after) + '</p></div>';
     else if (!opened) {
       var q = useDrill ? d.q : 'You are ' + witness + ' at this moment. What is your first sentence?';
-      h += '<div class="ask' + (a.ended ? ' hl' : '') + '" id="tryit"><span class="lbl">Your turn · optional</span><p>' + gl(q) + '</p>' +
-        '<label class="sr" for="draft">Your answer</label><textarea id="draft" placeholder="Write or say your first two sentences. Use fewer than 40 words."></textarea>' +
-        '<div class="row"><button type="button" class="btn" id="clockBtn">Start the 20-second clock</button><span class="clock" id="clock"></span>' +
-        '<button type="button" class="btn primary" data-reveal="1">' + (whole ? 'Show what ' + witness + ' said' : 'Show the answer') + '</button></div>' +
-        '<p class="after">You can skip this step. The answer, the lesson, the lenses and my analysis open after it.</p></div>';
+      // Two separate things: an exercise that opens only if the person asks for it, and the button for the next step.
+      h += '<details class="fold try' + (a.ended ? ' hl' : '') + '" id="tryit"' + (S.tryOpen === m.id || store.drafts[k] ? ' open' : '') + '><summary>Your turn <span class="sumnote">optional: try your own answer first</span></summary>' +
+        '<p class="tryq">' + gl(q) + '</p><label class="sr" for="draft">Your answer</label><textarea id="draft" placeholder="Write or say your first two sentences. Use fewer than 40 words."></textarea>' +
+        '<div class="row"><button type="button" class="btn" id="clockBtn">Start the 20-second clock</button><span class="clock" id="clock"></span></div></details>' +
+        '<div class="row next"><button type="button" class="btn primary" data-reveal="1">' + (whole ? 'Show what ' + witness + ' said' : 'Show the answer') + '</button></div>';
     }
     // 3. the answers
     if (opened) {
@@ -524,6 +551,7 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
     now('side-' + m.side, h);
     var ta = $('draft'); if (ta) { ta.value = store.drafts[k] || ''; ta.addEventListener('input', function(){ store.drafts[k] = ta.value; save(); }); }
     var cb = $('clockBtn'); if (cb) cb.addEventListener('click', startClock);
+    var tr = $('tryit'); if (tr) tr.addEventListener('toggle', function(){ S.tryOpen = tr.open ? m.id : null; });
     markOn(m.id);
   };
   function startClock(){
@@ -614,6 +642,7 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
     document.body.dataset.mode = S.mode;
     document.querySelectorAll('#modes button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === S.mode); });
     if (!cmp) renderList();
+    drawIndex();
   }
   function goLens(id){
     S.list = null; S.focus = null; setMode('lenses');
@@ -711,11 +740,45 @@ var ALL = {"p": {"videos": {"h": {"id": "ehXA4zE3WD4", "dur": 11510, "name": "Hu
     });
     $('tside').textContent = 'Tap a marker to play that moment.';
     if (S.shown) markOn(S.shown);
+    drawIndex();
+  }
+  // Under the timeline, on a wide screen: one small card for each moment, joined by a line to its marker. The cards
+  // sit under their markers and step down in rows where the markers are close together.
+  function drawIndex(){
+    var box = $('mindex'), cards = $('mcards'), svg = $('mlines');
+    var wide = !narrow() && S.mode !== 'compare';
+    box.hidden = !wide; if (!wide) return;
+    var ms = list(S.side), W = box.clientWidth, gap = 8, lh = 56, top0 = 18, MAXL = 4;
+    var bx = box.getBoundingClientRect(), tb = $('track').getBoundingClientRect().bottom - bx.top;
+    var marks = ms.map(function(m){ var mk = document.querySelector('.mk[data-play="' + m.id + '"]'), r = mk.getBoundingClientRect(); return {m:m, mx:r.left + r.width / 2 - bx.left, my:r.bottom - bx.top}; });
+    function place(cw, maxl){                                       // each card goes under its marker, in the first row that is free there
+      var lanes = [], pos = [], ok = true;
+      marks.forEach(function(k){
+        var want = Math.max(0, Math.min(W - cw, k.mx - 19)), lane = -1, i;
+        for (i = 0; i < lanes.length; i++) if (lanes[i] + gap <= want) { lane = i; break; }
+        if (lane < 0 && lanes.length < maxl) { lane = lanes.length; lanes.push(0); }
+        if (lane < 0) { lane = 0; for (i = 1; i < lanes.length; i++) if (lanes[i] < lanes[lane]) lane = i; want = lanes[lane] + gap; if (want + cw > W) ok = false; }
+        lanes[lane] = want + cw; pos.push({m:k.m, x:want, y:top0 + lane * lh, mx:k.mx, my:k.my});
+      });
+      return {pos:pos, rows:lanes.length, ok:ok};
+    }
+    var cw = Math.max(130, Math.min(190, Math.floor((W - 3 * gap) / 4))), P = place(cw, MAXL);
+    while (!P.ok && cw > 120) { cw -= 10; P = place(cw, MAXL); }      // too tight: try narrower cards, then one more row
+    if (!P.ok) P = place(cw, MAXL + 2);
+    box.style.height = (top0 + P.rows * lh) + 'px';
+    cards.innerHTML = P.pos.map(function(p){ var m = p.m, v = verdict(m);
+      return '<button type="button" class="mi' + (store.done[m.id] ? ' done' : '') + (S.shown === m.id ? ' on' : '') + '" data-open="' + m.id + '" title="' + m.tl + ' · ' + VL[v] + '" aria-label="' + code(m) + ', ' + m.tl + ', ' + esc(plain(m.title)) + ', ' + VL[v] + '" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + cw + 'px"><span class="n ' + v + '">' + m.n + '</span><b>' + m.title + '</b></button>'; }).join('');
+    // a line from each marker to its card: straight down inside the timeline, then a gentle curve to the card
+    svg.innerHTML = P.pos.map(function(p){ var x1 = p.x + 19, y1 = p.y, y0 = p.my + 1, k = y1 - tb;
+      return '<path class="' + verdict(p.m) + (S.shown === p.m.id ? ' on' : '') + '" data-for="' + p.m.id + '" d="M' + p.mx.toFixed(1) + ' ' + y0.toFixed(1) + ' L' + p.mx.toFixed(1) + ' ' + tb.toFixed(1) +
+        ' C' + p.mx.toFixed(1) + ' ' + (tb + k * .55).toFixed(1) + ' ' + x1.toFixed(1) + ' ' + (tb + k * .45).toFixed(1) + ' ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + '"/>'; }).join('');
   }
   var rz; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(track, 150); });
   function markOn(id){
     document.querySelectorAll('.mk').forEach(function(x){ x.classList.toggle('on', x.dataset.play === id); });
     document.querySelectorAll('#p-list .ch').forEach(function(x){ x.classList.toggle('on', x.dataset.open === id); });
+    document.querySelectorAll('#mcards .mi').forEach(function(x){ x.classList.toggle('on', x.dataset.open === id); x.classList.toggle('done', !!store.done[x.dataset.open]); });
+    document.querySelectorAll('#mlines path').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-for') === id); });
   }
   function setSide(sd){
     if (S.side !== sd) { S.side = sd; track(); if (S.mode === 'moments') renderList(); }
